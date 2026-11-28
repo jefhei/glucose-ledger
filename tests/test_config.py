@@ -159,7 +159,29 @@ def test_api_secret_with_whitespace_is_refused(tmp_path):
         load_config(write_env(tmp_path, text))
 
 
-@pytest.mark.parametrize("token", ["0123456789abcde", "0123456789abcdef0", "0123456789abcdeZ"])
+@pytest.mark.parametrize(
+    "token",
+    [
+        "0123456789abcdef",  # legacy Nightscout 14 form: SHA-1 prefix
+        "reader-0123456789abcdef",  # Nightscout 15 subject token
+        "drillreade-0123456789ABCDEF",  # digest case is not significant
+    ],
+)
+def test_read_token_forms_a_deployed_stack_issues_are_accepted(tmp_path, token):
+    config = load_config(write_env(tmp_path, GOOD_ENV.replace(DUMMY_TOKEN, token)))
+    assert config.read_token == token
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "0123456789abcde",
+        "0123456789abcdef0",
+        "0123456789abcdeZ",
+        "reader-0123456789abcde",  # digest too short for Nightscout 15
+        "read er-0123456789abcdef",
+    ],
+)
 def test_malformed_read_token_is_refused(tmp_path, token):
     text = GOOD_ENV.replace(DUMMY_TOKEN, token)
     with pytest.raises(ConfigError, match="GLUCOSE_READ_TOKEN"):

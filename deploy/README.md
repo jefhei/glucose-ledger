@@ -39,7 +39,8 @@ file's rule: the phone joins an overlay network; the router still forwards nothi
 
 ```
 API_SECRET=<32+ random bytes, hex — never printed, never committed>
-GLUCOSE_READ_TOKEN=<16 hex character token from the Nightscout admin UI>
+GLUCOSE_READ_TOKEN=<subject access token from the Nightscout admin UI, e.g.
+                     drillreade-3f9a1c2d4b5e6f70; a legacy 16 hex token is also accepted>
 GLUCOSE_BIND_IP=<this host's LAN IPv4 address>
 # optional, with the defaults shown:
 GLUCOSE_HOST=<address the API client dials; defaults to GLUCOSE_BIND_IP>
@@ -73,6 +74,45 @@ docker compose --env-file ~/glucose/secret.env -f deploy/docker-compose.yml conf
 A missing `API_SECRET` or `GLUCOSE_BIND_IP` fails this render loudly. It is a static
 check — it does not prove the running bind.
 
+## Operate the stack (M1-T5)
+
+```sh
+make stack-up        # compose up -d, then wait until the access contract answers
+make stack-status    # container state, volume presence, current 401/200 contract
+make stack-down      # compose down — containers only, the data volume stays
+make stack-cycle     # survivability proof: count, down, up, count again, re-probe
+```
+
+All four drive `src/glucoseledger/stackctl.py` and pass `--env-file
+~/glucose/secret.env` explicitly; `STACK_ENV`, `STACK_COMPOSE` and `STACK_PROJECT`
+override that (that is how the drill below ran against a throwaway project). Exit codes
+follow `make authcheck`: `0` pass, `1` the check failed, `2` no stack.
+
+`make stack-cycle` is the M1 exit criterion ("restart survives `docker compose
+down`/`up`"). It reads the entry count from inside the compose network, runs `compose
+down` — **never `-v`**, because a volume that survives `down` is the whole point —
+confirms the volume still exists, brings the stack back with `compose up -d`, waits for
+the token read to answer, counts again, and re-runs the 401/200 proof. It fails if the
+count falls, the volume is gone, the stack does not come back, or the store comes back
+readable without a token. It restarts the service briefly; it does not touch the data.
+
+Measured 2026-11-28 against this compose file, throwaway project on `127.0.0.1:1338`
+with 3 seeded entries:
+
+```
+stack cycle: http://127.0.0.1:1338 (project glucose-ledger-drill)
+  volume glucose-ledger-drill_mongo_data: present
+  reachable: yes
+  auth before -> PASS; after -> PASS
+  entries before -> 3; after -> 3
+  result: PASS
+```
+
+13.9 s wall clock for the stop/start. The drill project was then removed with
+`docker compose -p glucose-ledger-drill down -v`; the production project was never
+started. `make verify` runs the non-disruptive half (status + volume present) against a
+deployed stack and skips visibly when there is none.
+
 ## Prove the bind is LAN-only
 
 ```sh
@@ -92,9 +132,14 @@ this check — see the next section). From outside the LAN the same request must
 resolve or connect at all.
 
 The authorised form is `http://<token>@${GLUCOSE_BIND_IP}:${GLUCOSE_PORT}/api/v1`, which
-is what xDrip+ is pointed at. The token is the 16 hex character prefix of the SHA-1 of
-`API_SECRET`, so rotating the secret invalidates every token — that is the intended
-revocation path and the reason the secret never leaves the `0600` file.
+is what xDrip+ is pointed at. Nightscout 15 access tokens are per-subject strings of the
+form `<name-abbrev>-<16 hex>` (measured on 15.0.9, 2026-11-28: a subject named
+`drill-reader` gets `drillreade-<16 hex>`); the admin UI shows the token, and
+`GET /api/v2/authorization/subjects` returns it. That API's admin credential is
+`sha1(API_SECRET)`, sent as the `api-secret` header — the raw secret is not accepted.
+Rotating `API_SECRET` re-derives every subject's token, which is the intended revocation
+path and the reason the secret never leaves the `0600` file. Nightscout 14 and older used
+a 16 hex `sha1` prefix; the config loader still accepts that form.
 
 ## Prove the access contract (M1-T4)
 

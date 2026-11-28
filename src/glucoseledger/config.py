@@ -11,7 +11,8 @@ the store.
 The expected file (mode ``0600``, one ``KEY=VALUE`` per line, ``#`` comments allowed)::
 
     API_SECRET=<32+ characters, no whitespace>
-    GLUCOSE_READ_TOKEN=<16 hex characters, from the Nightscout admin UI>
+    GLUCOSE_READ_TOKEN=<subject access token from the Nightscout admin UI,
+                         e.g. reader-0123456789abcdef; legacy 16 hex also accepted>
     GLUCOSE_BIND_IP=<LAN IPv4 address the stack is published on>
     GLUCOSE_HOST=<host the API client dials; defaults to GLUCOSE_BIND_IP>
     GLUCOSE_PORT=<published port; defaults to 1337>
@@ -53,8 +54,12 @@ ALLOWED_UNITS = ("mg/dl", "mmol")
 #: PRD F2: API_SECRET is 32+ random bytes. A shorter secret is not a secret.
 MIN_SECRET_CHARS = 32
 
-#: Nightscout access tokens are the first 16 hex characters of a SHA-1 digest.
-TOKEN_RE = re.compile(r"^[0-9a-fA-F]{16}$")
+#: Nightscout 15 access tokens are ``<subject-name-abbrev>-<16 hex digest>``, e.g.
+#: ``drillreade-3f9a1c2d4b5e6f70`` (measured against 15.0.9 on 2026-11-28). Nightscout 14
+#: and older used the first 16 hex characters of the API_SECRET's SHA-1; both forms are
+#: accepted so a deliberately pinned older image is not a load-time failure.
+TOKEN_RE = re.compile(r"^[a-z0-9_]{1,10}-[0-9a-fA-F]{16}$")
+LEGACY_TOKEN_RE = re.compile(r"^[0-9a-fA-F]{16}$")
 
 #: A bare host name or dotted-quad address. No scheme, no path, no credentials.
 HOST_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.\-]*[A-Za-z0-9])?$")
@@ -131,10 +136,11 @@ def load_config(path: str | Path | None = None) -> SecretConfig:
         )
 
     read_token = values["GLUCOSE_READ_TOKEN"]
-    if not TOKEN_RE.match(read_token):
+    if not (TOKEN_RE.match(read_token) or LEGACY_TOKEN_RE.match(read_token)):
         raise ConfigError(
-            f"{source}: GLUCOSE_READ_TOKEN must be the 16 hex character token from the "
-            "Nightscout admin UI (no spaces, no quotes)"
+            f"{source}: GLUCOSE_READ_TOKEN is not a Nightscout access token. Use the "
+            "subject token shown in the admin UI, e.g. reader-0123456789abcdef, or a "
+            "legacy 16 hex character token (no spaces, no quotes)"
         )
 
     bind_ip = _validated_bind_ip(values["GLUCOSE_BIND_IP"], source)

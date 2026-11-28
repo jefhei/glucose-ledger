@@ -41,7 +41,8 @@ for dumps.
 
 `~/glucose/secret.env` (mode `0600`, never in the repo) is read by
 `glucoseledger.config.load_config()`. Keys: `API_SECRET` (32+ characters, no whitespace),
-`GLUCOSE_READ_TOKEN` (the 16 hex character token from the Nightscout admin UI),
+`GLUCOSE_READ_TOKEN` (the subject access token from the Nightscout admin UI, e.g.
+`drillreade-3f9a1c2d4b5e6f70`; a legacy 16 hex token is also accepted),
 `GLUCOSE_BIND_IP` (LAN IPv4 — `0.0.0.0` is refused), plus optional `GLUCOSE_HOST`
 (defaults to the bind address), `GLUCOSE_PORT` (`1337`) and `DISPLAY_UNITS` (`mg/dl`).
 A missing file, a group/world-readable mode, or a malformed value fails with an actionable

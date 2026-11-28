@@ -1,7 +1,11 @@
 PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 STACK_DIR ?= deploy
+STACK_ENV ?= $(HOME)/glucose/secret.env
+STACK_COMPOSE ?= deploy/docker-compose.yml
+STACK_PROJECT ?= glucose-ledger
+STACK_ARGS = --secret-env $(STACK_ENV) --compose-file $(STACK_COMPOSE) --project $(STACK_PROJECT)
 
-.PHONY: verify lint test authcheck stack-up stack-down stack-status backup drill sync status
+.PHONY: verify lint test authcheck stack-up stack-down stack-status stack-cycle backup drill sync status
 
 verify: lint test
 
@@ -15,13 +19,18 @@ authcheck:
 	@PYTHONPATH=src $(PY) -m glucoseledger.authprobe
 
 stack-up:
-	@cd $(STACK_DIR) && docker compose up -d && echo "stack: up"
+	@PYTHONPATH=src $(PY) -m glucoseledger.stackctl up $(STACK_ARGS)
 
 stack-down:
-	@cd $(STACK_DIR) && docker compose down && echo "stack: down"
+	@PYTHONPATH=src $(PY) -m glucoseledger.stackctl down $(STACK_ARGS)
 
 stack-status:
-	@cd $(STACK_DIR) && docker compose ps
+	@PYTHONPATH=src $(PY) -m glucoseledger.stackctl status $(STACK_ARGS)
+
+# Destroys uptime, never data: stops the containers, starts them again, and asserts the
+# entry count and the auth contract are unchanged. Never passes `-v` to down.
+stack-cycle:
+	@PYTHONPATH=src $(PY) -m glucoseledger.stackctl cycle $(STACK_ARGS)
 
 backup:
 	@bash scripts/backup.sh
