@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M1-T4",
+  "current_task": "M1-T5",
   "blocked_on": null,
   "milestones": [
     {
@@ -114,12 +114,12 @@
         {
           "id": "M1-T5",
           "desc": "make stack-up/down/status + survivability check",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M1-T1"
           ],
-          "commit": null
+          "commit": "ba0157f"
         },
         {
           "id": "M1-T6",
