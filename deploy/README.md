@@ -53,6 +53,24 @@ group/world-readable mode, a short secret, an all-interfaces bind address, or a
 `DISPLAY_UNITS` outside `mg/dl | mmol`, and its error text names the key and the fix
 without echoing a value. It has no default secret — generate one before the first start.
 
+## Nothing secret in a commit (M1-T6)
+
+```sh
+make secretcheck     # exit 0 clean, 1 a credential is tracked, 2 the scan could not run
+```
+
+`glucoseledger.leakguard` scans the files `git ls-files` reports — untracked paths are
+correctly out of scope, since only a tracked file can be committed — for credential
+shapes (`API_SECRET` with a real value, JWT, `user:password` or a token in a URL, a bare
+subject token, a bearer credential) and, when `~/glucose/secret.env` exists, compares its
+`API_SECRET` and read token verbatim against every one of those files. The verbatim tier
+has no allowlist; the shape tier allows exactly four documented dummies by exact value.
+Findings name the path, the line and the rule, and never the value.
+
+A `FAIL` is not a lint error: the value is in the history now. Rotate it — regenerate
+`API_SECRET`, which re-derives every subject token (see above) — rather than deleting the
+line and pretending it did not happen.
+
 ## Hardening environment
 
 Set in the compose file, not overridable by accident:

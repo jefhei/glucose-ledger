@@ -50,6 +50,24 @@ message; errors and `repr()` never contain a credential. The exposure model — 
 address, no port forward, no TLS terminator in the MVP, remote access only through an
 overlay network later — is written down in `deploy/README.md`.
 
+### Secret hygiene (M1-T6)
+
+A secret that reaches a commit cannot be un-leaked, so `make secretcheck` (also part of
+`make verify`) scans every **tracked** file — the same set `git ls-files` reports — with
+`glucoseledger.leakguard`:
+
+- **shape rules** — `API_SECRET` assigned a real-looking value, a quoted credential
+  assignment, a JWT, `user:password` or a Nightscout token in a URL, a bare
+  `<name>-<16 hex>` subject token, a 16-hex token assignment, a bearer credential;
+- **verbatim rule** — when `~/glucose/secret.env` exists, its `API_SECRET` and read token
+  are compared against every tracked file byte-for-byte, with no allowlist. With no
+  deployed file the check says so in its output instead of passing quietly.
+
+Four documented dummies are allowlisted **by exact value** (the token examples in
+`README.md`/`deploy/README.md` and the fixtures in `tests/test_config.py`); a test fails if
+an entry stops matching anything, so the list cannot rot into a blanket exemption. A
+finding prints the path, line, rule and the value's length — never the value.
+
 ## Not a medical device
 
 Descriptive statistics only. No diagnosis, no dosing, no safety alerting. See the
