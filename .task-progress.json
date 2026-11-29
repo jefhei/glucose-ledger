@@ -124,12 +124,12 @@
         {
           "id": "M1-T6",
           "desc": "Secret-leak guard test over tracked files",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M1-T2"
           ],
-          "commit": null
+          "commit": "1eabc4c"
         }
       ]
     },
