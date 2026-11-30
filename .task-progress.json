@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M1-T5",
+  "current_task": "M2-T2",
   "blocked_on": null,
   "milestones": [
     {
@@ -139,12 +139,12 @@
         {
           "id": "M2-T1",
           "desc": "scripts/backup.sh with 14-day rotation",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M1-T1"
           ],
-          "commit": null
+          "commit": "fd259fb"
         },
         {
           "id": "M2-T2",
