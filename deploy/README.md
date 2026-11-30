@@ -131,6 +131,41 @@ stack cycle: http://127.0.0.1:1338 (project glucose-ledger-drill)
 started. `make verify` runs the non-disruptive half (status + volume present) against a
 deployed stack and skips visibly when there is none.
 
+## Back up the store (M2-T1)
+
+```sh
+make backup                      # dump, verify, record counts, keep the newest 14 days
+make backup BACKUP_ROOT=/tmp/bk  # a scratch root, for a drill
+```
+
+`make backup` runs `scripts/backup.sh` → `glucoseledger.backup`. Each run:
+
+1. **dumps inside the container** — `mongodump --db nightscout --gzip --archive` via
+   `compose exec` on the `mongo` service. No published port, no `mongodump` on the host,
+   no connection string with a credential in it.
+2. **writes** `~/backups/glucose/<YYYY-MM-DD>/nightscout.archive.gz`, mode `0600`, with
+   the dated directory and the root at `0700`. The dump streams to a `.partial-` name and
+   is only renamed into place after it passes inspection, so a half-written archive never
+   sits where the restore drill would look.
+3. **verifies the artifact** — a zero-byte file, or one that is not gzip, fails the run
+   (exit `1`). A failed night leaves the previous dumps alone and **does not rotate**:
+   losing history to a bad night is the worst possible order of operations.
+4. **records what it holds** — `manifest.json` beside the archive with `entries`,
+   `treatments`, `bytes`, `sha256` and `created_utc`, taken after the dump finished. Those
+   counts are what the M2-T2 restore drill reconciles; a backup nobody counted is a hope.
+5. **rotates by count, not by age** — the newest 14 dated directories are kept
+   (`BACKUP_RETENTION`, default `14`). A week of missed runs must not age the only good
+   dump out, which is exactly what an age-based prune does once the runs stop. Only real
+   directories named `YYYY-MM-DD` are candidates; a `manual-keep/`, a file named like a
+   date, or a symlink is never touched.
+
+The backup root defaults to `$GLUCOSE_BACKUP_ROOT`, then `~/backups/glucose`, and is
+refused if it resolves inside this repository — the checkout holds no health data. Exit
+codes: `0` pass, `1` the dump or its verification failed, `2` no stack / no `secret.env`
+/ no usable root, so a cron wrapper can tell "backup broken" from "host down" without
+parsing prose. `make verify` runs the offline half of this; the live dump test skips
+visibly when no stack is deployed.
+
 ## Prove the bind is LAN-only
 
 ```sh

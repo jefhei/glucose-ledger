@@ -54,6 +54,7 @@ __all__ = [
     "StackResult",
     "compose_argv",
     "context_for",
+    "count_documents",
     "entry_count",
     "main",
     "render_result",
@@ -77,7 +78,11 @@ VOLUME_KEY = "mongo_data"
 DEFAULT_COMPOSE_FILE = Path(__file__).resolve().parents[2] / "deploy" / "docker-compose.yml"
 ENV_COMPOSE_FILE = "GLUCOSE_COMPOSE_FILE"
 
-COUNT_EVAL = 'print(db.getSiblingDB("{database}").entries.countDocuments({{}}))'
+COUNT_EVAL = 'print(db.getSiblingDB("{database}").{collection}.countDocuments({{}}))'
+
+#: The only collections this code may count. Interpolated into a JS one-liner, so the
+#: set is closed on purpose — a collection name is never caller-supplied free text.
+COUNTABLE_COLLECTIONS = ("entries", "treatments")
 
 #: How long `up` waits for a token read before calling the stack not-ready.
 DEFAULT_READY_TIMEOUT = 120.0
@@ -197,10 +202,18 @@ def _last_line(text: str) -> str:
     return ""
 
 
-def entry_count(
-    context: StackContext, *, runner: Runner = run_command, timeout: float = 60.0
+def count_documents(
+    context: StackContext,
+    collection: str,
+    *,
+    runner: Runner = run_command,
+    timeout: float = 60.0,
 ) -> int:
-    """Count rows in the ``entries`` collection, read-only, from inside the network."""
+    """Count rows in one of :data:`COUNTABLE_COLLECTIONS`, read-only, from inside the network."""
+    if collection not in COUNTABLE_COLLECTIONS:
+        raise ValueError(
+            f"cannot count {collection!r}; allowed: {', '.join(COUNTABLE_COLLECTIONS)}"
+        )
     command = compose_argv(
         context,
         "exec",
@@ -209,7 +222,7 @@ def entry_count(
         "mongo",
         "--quiet",
         "--eval",
-        COUNT_EVAL.format(database=context.database),
+        COUNT_EVAL.format(database=context.database, collection=collection),
     )
     result = runner(command, timeout)
     if result.returncode != 0:
@@ -219,6 +232,13 @@ def entry_count(
     if not text.isdigit():
         raise StackCheckError(f"mongo count returned {text!r}, which is not a row count")
     return int(text)
+
+
+def entry_count(
+    context: StackContext, *, runner: Runner = run_command, timeout: float = 60.0
+) -> int:
+    """Count rows in the ``entries`` collection — the number the survivability proof uses."""
+    return count_documents(context, "entries", runner=runner, timeout=timeout)
 
 
 def volume_name(context: StackContext) -> str:
@@ -235,10 +255,19 @@ def volume_exists(
 
 
 def service_states(
-    context: StackContext, *, runner: Runner = run_command, timeout: float = 60.0
+    context: StackContext,
+    *,
+    runner: Runner = run_command,
+    timeout: float = 60.0,
+    all_containers: bool = False,
 ) -> list[dict[str, str]]:
-    """Container name/service/state rows from ``compose ps``, without timestamps."""
-    result = runner(compose_argv(context, "ps", "--format", "json"), timeout)
+    """Container name/service/state rows from ``compose ps``, without timestamps.
+
+    ``all_containers`` adds ``-a``: a stopped mongo is a different answer from no mongo at
+    all, and the backup job has to tell those apart before it dumps.
+    """
+    ps_argv = compose_argv(context, "ps", *(["-a"] if all_containers else []), "--format", "json")
+    result = runner(ps_argv, timeout)
     if result.returncode != 0:
         detail = _last_line(result.stderr) or _last_line(result.stdout) or "no output"
         raise StackCheckError(f"compose ps failed (exit {result.returncode}): {detail}")

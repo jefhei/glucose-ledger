@@ -4,6 +4,9 @@ STACK_ENV ?= $(HOME)/glucose/secret.env
 STACK_COMPOSE ?= deploy/docker-compose.yml
 STACK_PROJECT ?= glucose-ledger
 STACK_ARGS = --secret-env $(STACK_ENV) --compose-file $(STACK_COMPOSE) --project $(STACK_PROJECT)
+BACKUP_ROOT ?= $(HOME)/backups/glucose
+BACKUP_RETENTION ?= 14
+BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 
 .PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup drill sync status
 
@@ -38,8 +41,11 @@ stack-status:
 stack-cycle:
 	@PYTHONPATH=src $(PY) -m glucoseledger.stackctl cycle $(STACK_ARGS)
 
+# M2-T1: dump the store into <BACKUP_ROOT>/<YYYY-MM-DD>/, verify it is a real gzip, record
+# its counts, keep the newest BACKUP_RETENTION dated directories. Exit 1 = the backup is
+# broken, 2 = nothing to dump. Never prunes when the night's dump failed.
 backup:
-	@bash scripts/backup.sh
+	@bash scripts/backup.sh $(BACKUP_ARGS)
 
 drill:
 	@bash scripts/restore_drill.sh
