@@ -166,6 +166,54 @@ codes: `0` pass, `1` the dump or its verification failed, `2` no stack / no `sec
 parsing prose. `make verify` runs the offline half of this; the live dump test skips
 visibly when no stack is deployed.
 
+## Drill the restore (M2-T2)
+
+```sh
+make drill                        # restore the newest dump into a scratch container
+make drill BACKUP_ROOT=/tmp/bk    # a named root
+bash scripts/restore_drill.sh --date 2026-11-30   # a named night
+```
+
+An unverified backup is a hope, so the drill restores one and compares three counts:
+the **manifest** written after the dump (M2-T1), the **restored** count read back out of
+the scratch container, and the **live** count of the production collection. All three are
+printed, and every failure names both numbers involved:
+
+- `restored > 0` — a restore of nothing proves nothing;
+- `restored <= manifest` — the manifest is written after the dump, so it is an upper
+  bound; a shortfall beyond the documented 1% tolerance (never less than one row) means
+  the archive does not hold what the dump recorded;
+- `restored <= manifest <= live` — live is append-only; a live count below the dump is
+  data loss and is named as such.
+
+The newest dated directory is always the one drilled, and a newest directory with no
+`nightscout.archive.gz` fails the drill rather than falling back to an older night: the
+PRD's invariant is about *yesterday's* artifact. Before any container starts, the
+archive's size and SHA-256 are checked against `manifest.json`, so a truncated, swapped or
+rotted file is reported as such.
+
+The scratch container is isolated structurally:
+
+- `--network none` — no route to the LAN or to the production Mongo;
+- `--tmpfs /data/db` — the restored copy lives in RAM and dies with the container, so the
+  health data is never written to a second place on this host;
+- no `-p`, no `-v`: the archive is **streamed** into `mongorestore` over `docker exec -i`,
+  so no port is published and nothing from `~/backups/` is bind-mounted;
+- the image is read from the running mongo container, so the drill restores with the same
+  Mongo major the store actually uses.
+
+Cleanup (`docker rm -f glucose-ledger-drill-<YYYYMMDD>`) runs on every path, including a
+failed restore; a container that survives it turns the drill red. The drill never writes to
+the production store: the only two commands aimed at the production project are the
+read-only ones the backup job already uses (`compose ps` and an in-container
+`countDocuments`).
+
+Exit codes: `0` the counts reconcile, `1` the artifact or the reconciliation failed, `2` no
+stack / no dump to restore / no docker. Elapsed time is printed by every run and must stay
+under the PRD's 15-minute budget; the measured figure for this host is recorded in M2-T4.
+`make verify` runs the offline half of this; the live drill skips visibly when no stack or
+no backup is present.
+
 ## Prove the bind is LAN-only
 
 ```sh

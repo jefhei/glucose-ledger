@@ -47,8 +47,11 @@ stack-cycle:
 backup:
 	@bash scripts/backup.sh $(BACKUP_ARGS)
 
+# M2-T2: restore the newest dump into a scratch container (no network, in-RAM data dir),
+# reconcile the entry and treatment counts against the manifest and the live store, then
+# remove the container. Exit 1 = the backup is not restorable, 2 = no stack / no dump.
 drill:
-	@bash scripts/restore_drill.sh
+	@bash scripts/restore_drill.sh --backup-root $(BACKUP_ROOT)
 
 sync:
 	@$(PY) -m glucoseledger sync
