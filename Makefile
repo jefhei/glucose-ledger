@@ -7,8 +7,9 @@ STACK_ARGS = --secret-env $(STACK_ENV) --compose-file $(STACK_COMPOSE) --project
 BACKUP_ROOT ?= $(HOME)/backups/glucose
 BACKUP_RETENTION ?= 14
 BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
+BACKUP_CRON_ARGS ?=
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup drill sync status
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill sync status
 
 verify: lint secretcheck test
 
@@ -46,6 +47,12 @@ stack-cycle:
 # broken, 2 = nothing to dump. Never prunes when the night's dump failed.
 backup:
 	@bash scripts/backup.sh $(BACKUP_ARGS)
+
+# M2-T3: the cron entry point — run the backup, stay silent when it passes, and post to
+# the Hermes gateway when it fails. `BACKUP_CRON_ARGS=--dry-run` prints the alert instead
+# of sending it (the local harness; never ping the phone to test the path).
+backup-cron:
+	@bash scripts/backup_cron.sh $(BACKUP_CRON_ARGS)
 
 # M2-T2: restore the newest dump into a scratch container (no network, in-RAM data dir),
 # reconcile the entry and treatment counts against the manifest and the live store, then

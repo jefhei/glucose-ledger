@@ -214,6 +214,65 @@ under the PRD's 15-minute budget; the measured figure for this host is recorded 
 `make verify` runs the offline half of this; the live drill skips visibly when no stack or
 no backup is present.
 
+## Cron the backup (M2-T3)
+
+```sh
+make backup-cron                                    # the nightly entry point
+bash scripts/backup_cron.sh --dry-run               # print the alert, send nothing
+make backup-cron BACKUP_CRON_ARGS=--dry-run         # the same, through make
+GLUCOSE_ALERT_TARGET=telegram:123456789 make backup-cron   # a different destination
+```
+
+`scripts/backup_cron.sh` → `glucoseledger.backupcron` runs `scripts/backup.sh` (the same
+entry point a human runs), and then:
+
+- **passes silently** — exit `0`, nothing on stdout, one line in the log. A channel that
+  beeps every night is a channel nobody reads.
+- **alerts on failure** through the existing gateway: `hermes send --to telegram` with the
+  message on stdin. No bot token is read, stored or printed by this repo, and the backup's
+  own output is redacted for token/password assignments and for credentials embedded in a
+  MongoDB connection URI before it can be forwarded off the host.
+- **names the exit code, the backup root, the newest good backup on disk** and the last
+  eight lines of the backup's output. A stack that is down (exit `2`) is worded as *not
+  run*, not as a corrupt artifact: the two need different fixes.
+- **never prints a delivered alert again.** If the runner is itself a Hermes cron job, its
+  stdout is republished to the same chat; the push already carried the message. Only
+  `--dry-run`, `--json`, and the undelivered fallback write to stdout.
+
+Exit codes: `0` pass **or another tick holds the lock**, `1` the backup failed and the
+alert went out, `2` no stack / no config (alert went out), `3` the backup failed **and**
+the alert could not be delivered — that one is the loud state, because it means nobody
+will hear about tomorrow's failure either; the full message is then printed to stdout so
+the runner's own report carries it.
+
+Two ticks cannot overlap: a `flock` on `~/glucose/logs/backup.lock` makes the second run a
+logged no-op that exits `0`. The append-only log at `~/glucose/logs/backup.log` (mode
+`0600`, directory `0700`) holds one line per run — status, exit code, whether the alert was
+sent — and never the backup's output.
+
+Measured on debian2, 2026-12-02 (no stack deployed, so the intended path is the exit-2
+alert; `--dry-run` printed it and sent nothing):
+
+```
+GlucoseLedger backup NOT RUN (exit 2) — 2026-12-02
+the store was not backed up: no stack, no secrets file, or no usable backup root. ...
+backup root: /home/jeff/backups/glucose
+last good backup: none on record
+output (last 2 lines):
+  backup: NO STACK — /home/jeff/glucose/secret.env: no secrets file. ...
+log: /home/jeff/glucose/logs/backup.log
+next: make stack-status on debian2; see deploy/README.md § Back up the store
+```
+
+With `hermes` made unreachable the same run exited `3` and printed the message as the
+fallback; holding the lock in a second process made the run exit `0` with
+`status=skipped` in the log.
+
+**Installing the schedule is a hand-off, not part of this repo's build.** The nightly
+Hermes cron job (or a systemd timer) that calls `bash scripts/backup_cron.sh` from
+`~/code/github/glucose-ledger` is created once, deliberately, by the operator — creating
+scheduled jobs is never done from an unattended build run.
+
 ## Prove the bind is LAN-only
 
 ```sh
