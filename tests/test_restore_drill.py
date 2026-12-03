@@ -719,6 +719,32 @@ def test_the_deploy_readme_documents_the_drill_and_its_isolation():
     assert "reconcil" in readme
 
 
+def test_the_readme_records_a_measured_drill_runtime_within_the_budget():
+    """M2-T4: the documented figure is a real run's, and it fits the drill's own budget."""
+    readme = (REPO / "deploy" / "README.md").read_text(encoding="utf-8")
+    _, sep, tail = readme.partition("## Drill runtime (M2-T4)")
+    assert sep, "deploy/README.md must record the measured drill runtime (M2-T4)"
+    body = tail.split("\n## ", 1)[0]
+
+    elapsed = [
+        float(value) for value in re.findall(r"elapsed:\s*([0-9]+(?:\.[0-9]+)?)\s*s", body)
+    ]
+    assert elapsed, "the M2-T4 section must quote the `elapsed:` line of a real drill"
+    assert all(0 < value < drill.RESTORE_TIMEOUT for value in elapsed), (
+        f"recorded drill time(s) {elapsed} must fit the restore budget "
+        f"({drill.RESTORE_TIMEOUT:.0f} s), not merely be claimed to"
+    )
+    # Provenance: a figure with no host and no day is a placeholder with a decimal point.
+    assert "debian2" in body
+    assert re.search(r"\b20\d\d-\d\d-\d\d\b", body), (
+        "the figure must record the day it was measured"
+    )
+    # And what it was measured on, so a 3 s number is not read as a 3-year archive.
+    assert re.search(r"\b[\d,]{4,} entries\b", body), (
+        "the figure must name the row count restored"
+    )
+
+
 # --- the live path ----------------------------------------------------------
 
 

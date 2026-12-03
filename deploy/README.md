@@ -214,6 +214,39 @@ under the PRD's 15-minute budget; the measured figure for this host is recorded 
 `make verify` runs the offline half of this; the live drill skips visibly when no stack or
 no backup is present.
 
+## Drill runtime (M2-T4)
+
+Measured on debian2, 2026-12-03, against a throwaway compose project (`gl-m2t4`: one
+`mongo:4.4` service, no published port, its own named volume) seeded with a year of
+readings. The production project was never started; the artifact was a real `make backup`
+output, so the SHA/size check ran too:
+
+```
+restore drill 2026-12-03 <- /home/jeff/.hermes/cache/scratch/m2t4.Q4QB7N/backups
+  archive: nightscout.archive.gz — 1144142 bytes
+  entries: manifest 105120, restored 105120, live 105120 (0 new since the dump)
+  treatments: manifest 1460, restored 1460, live 1460 (0 new since the dump)
+  scratch container: glucose-ledger-drill-20261203 (mongo:4.4), removed
+  elapsed: 3.4 s
+  result: PASS
+```
+
+**3.4 s**, then 3.3 s on the immediate repeat; 2–3 s of wall clock including the wrapper.
+The artifact behind that figure: 105,120 entries and 1,460 treatments in a 1.14 MB gzip
+archive. Against the 15-minute budget that is ~99.6 % headroom, and the restore step's own
+ceiling (`RESTORE_TIMEOUT`, 900 s) is never approached.
+
+The cost is fixed overhead, not rows: start the scratch container, wait for `ping`, stream
+the archive, count two collections, remove. The same host drilled 30 days of readings
+(8,640 entries, 120 treatments, 95 KB archive) in 2.4 s / 2.3 s — twelve times the rows for
+about one extra second. The budget therefore protects against a stuck daemon (cold page
+cache, a `mongod` that never answers), and a run that exceeds `RESTORE_TIMEOUT` fails the
+drill instead of hanging the job.
+
+Re-measure rather than trust this: `make drill` prints its own `elapsed:` line beside the
+three counts, and both measured runs ended with the scratch container removed
+(`docker ps -a --filter name=glucose-ledger-drill` empty).
+
 ## Cron the backup (M2-T3)
 
 ```sh
