@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M2-T4",
+  "current_task": "M3-T1",
   "blocked_on": null,
   "milestones": [
     {
@@ -169,12 +169,12 @@
         {
           "id": "M2-T4",
           "desc": "Record measured drill runtime in deploy/README.md",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M2-T2"
           ],
-          "commit": null
+          "commit": "da068d9"
         }
       ]
     },
