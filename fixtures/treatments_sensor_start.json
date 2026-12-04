@@ -1,0 +1,10 @@
+[
+  {
+    "_id": "6af555e06c76bc537e000000",
+    "eventType": "Sensor Start",
+    "created_at": "2026-11-12T00:00:00.000-06:00",
+    "date": 1794463200000,
+    "notes": "sensor inserted; 2-hour warmup",
+    "enteredBy": "fixture"
+  }
+]

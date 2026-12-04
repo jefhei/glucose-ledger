@@ -1,0 +1,145 @@
+# Fixtures — the specification for everything downstream
+
+These payloads are **synthetic**. They are not Jeff's readings, not a clinical reference,
+and not a claim about any device: they exist so the ETL, the flag rules and the metrics
+have shapes to be written against — a complete day, a hole, a warmup, an artefactual dip,
+and an offline CSV that overlaps live data.
+
+Nothing in this directory is hand-edited. Every file is written by
+`scripts/make_fixtures.py`, which reads no clock, no environment and no random source: the
+values come from a fixed formula over minutes-since-local-midnight, so two runs produce
+byte-identical files. `tests/test_fixtures.py` regenerates the set into a temporary
+directory and fails the build if a single byte differs — if a fixture needs to change, the
+generator changes (and this README with it), never the JSON.
+
+Regenerate:
+
+```bash
+python3 scripts/make_fixtures.py            # rewrite fixtures/
+python3 scripts/make_fixtures.py --out /tmp/fx   # write elsewhere (what the test does)
+```
+
+## Files
+
+| File | Local day (America/Chicago) | Rows | Coverage | What it is for |
+|---|---|---|---|---|
+| `entries_clean_day.json` | 2026-11-10 | 288 | 100.0% | 5-min cadence, no missing samples. The reference day |
+| `entries_gap_day.json` | 2026-11-11 | 216 | 75.0% | One 6-hour hole, 02:00–08:00 local |
+| `entries_warmup_day.json` | 2026-11-12 | 263 | 91.3% | Sensor inserted at 00:00; nothing reported for the 2-hour warmup |
+| `entries_compression_day.json` | 2026-11-13 | 288 | 100.0% | Overnight 92 → 48 → 95 dip with no missing samples |
+| `treatments_sensor_start.json` | 2026-11-12 00:00 | 1 | — | The `Sensor Start` event that dates the warmup window |
+| `lingo_export.csv` | 2026-11-11 | 288 | 100.0% | Lingo-style offline export of the **same day** as the gap |
+
+Coverage is `rows / 288`, 288 being a 5-minute day.
+
+Measured from the committed files at generation time (2026-12-04):
+
+| File | min | max | mean | sd | > 180 | < 70 |
+|---|---|---|---|---|---|---|
+| clean day | 89 | 192 | 124.6 | 25.2 | 6 | 0 |
+| gap day | 89 | 192 | 132.4 | 24.2 | 6 | 0 |
+| warmup day | 101 | 192 | 132.1 | 20.6 | 7 | 0 |
+| compression day | 48 | 192 | 123.8 | 26.5 | 6 | 4 |
+
+The clean day carries a short dinner excursion above 180 so time-above-range is not
+structurally zero, and no reading below 70, so it is not a low day. The compression day is
+the only fixture with readings below 70.
+
+## Nightscout payload contract
+
+Each `entries_*.json` is an array shaped like a `/api/v1/entries.json` response, using only
+the fields the PRD names as used:
+
+```
+_id        24-char lowercase hex (Mongo ObjectId shape); unique within a payload
+sgv        int, mg/dL, never converted in place
+date       int, epoch milliseconds, UTC
+dateString ISO 8601 local rendering with an explicit offset, e.g. 2026-11-10T00:00:00.000-06:00
+type       "sgv"
+direction  Nightscout trend vocabulary, incl. "NOT COMPUTED"
+device     "xDrip-LimiTTer"
+delta      int mg/dL per 5 min, or null when there is no adjacent sample to compare with
+```
+
+- `dateString` is display text. `date` is the sort key, and the two are asserted to describe
+  the same instant.
+- `delta` is `null` (and `direction` is `"NOT COMPUTED"`) on the first row of a payload and
+  on the first row after a hole. A delta computed across six missing hours would be a
+  fabricated slope, so the fixture does not contain one.
+- `direction` follows Nightscout's published thresholds on `delta` (mg/dL per 5 min):
+  `≤ -3.5 DoubleDown`, `≤ -2 SingleDown`, `≤ -1 FortyFiveDown`, `< 1 Flat`, `< 2 FortyFiveUp`,
+  `< 3 SingleUp`, else `DoubleUp`.
+
+## The gap day: a hole is a hole
+
+Last reading before the hole is **01:55**, next is **08:00** — 72 expected samples
+(6 h × 12/h) are absent, and there are no rows inside 02:00–07:55. Nothing is written in
+their place: no interpolation, no forward-fill, no zero-fill, not even a placeholder row.
+Coverage is 216/288 = 75.0%, which is above the 70% min-data gate, so this day still
+produces a metric — with its hole visible in the gap count. The neighbouring values
+(91 at 01:55, 105 at 08:00) are unrelated points, not the ends of a drawn line.
+
+## The warmup day: dated by a treatment, not by a guess
+
+The entries alone cannot say when a sensor started, so the warmup window is dated by
+`treatments_sensor_start.json` (`eventType: "Sensor Start"`, 2026-11-12T00:00:00-06:00).
+The sensor reports nothing for 120 minutes, so the first row is 02:05 — 25 samples absent.
+
+After warmup the curve carries a decaying artefact on top of the base day model. Measured
+against the clean day, same clock windows: **+23.8 mg/dL** (02:05–04:00), **+11.7**
+(04:00–06:00), **+6.4** (06:00–08:00). The fixture claims only that the early readings sit
+away from the settled curve and converge back to it; it makes no claim about the direction
+or size of a real Stelo warmup error.
+
+The 2-hour length is a fixture parameter, not a vendor constant — the flag rule needs a
+window, and M4-T2 can be written against this one.
+
+## The compression day: the signature the flag rule is defined against
+
+Overnight, on a 5-minute grid, no data missing:
+
+```
+02:45  92      02:50  71      02:55  56      03:00  48 (nadir)
+03:05  52      03:10  66      03:15  78      03:20  86
+03:25  92      03:30  95      03:35  95
+```
+
+Night-time, sharp fall, four consecutive readings below 70, recovered to the pre-dip level
+within 30 minutes. That is the shape `compression_suspect` (M4-T2) looks for: a single
+plausible sensor artefact, not a trend. The rows are all present — a compression dip is a
+value problem, not a coverage problem, and deleting it would be exactly what the
+"never delete a flagged reading" invariant forbids.
+
+## The CSV: deliberately dangerous
+
+`lingo_export.csv` is a Lingo-style daily export of **the same day as the gap fixture**,
+with all 288 samples present. That overlap is the point: any code that unions
+`imports_raw` into the live series would silently close the six-hour hole and inflate the
+day to 100% coverage. The invariant "`imports_raw` is never joined into a live metric" has
+a fixture that will actually catch it.
+
+Three properties the importer (M6-T1) must handle, all present on purpose:
+
+- **Header** is exactly `Timestamp,Glucose (mg/dL)` and timestamps are **local wall clock
+  without an offset** (`2026-11-11 14:35`). The importer must attach `America/Chicago`
+  explicitly — never the system default.
+- **Two blank glucose fields** at 14:35 and 14:40 (the vendor device recorded a sample it
+  could not value). They must be skipped, never read as 0.
+- **No units column, no metadata row.** Units are mg/dL by convention and by the header.
+
+The values are the same day model offset by +1/+2 mg/dL — a second device, so the export is
+a different series rather than a copy of the live rows. Over the 214 rows that overlap live
+data, not one value equals the live reading at the same minute, which is what lets the
+M3-T5 test tell a union from a mirror.
+
+The column set is a stand-in shape, not a verified vendor schema: re-check it against one
+real export before M6-T1 is considered done. The trap (a full day overlapping a live hole)
+survives any column rename.
+
+## What is not here
+
+- No real readings, and none of Jeff's history.
+- No treatments beyond the one `Sensor Start` — meal/carb treatments arrive with M3-T3/M4-T6,
+  where the postprandial helper needs them.
+- No calibration rows (`type: "cal"`) or meter readings (`type: "mbg"`); the mirror schema
+  accepts them, but no consumer exercises them yet.

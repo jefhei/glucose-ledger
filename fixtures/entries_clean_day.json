@@ -1,0 +1,2882 @@
+[
+  {
+    "_id": "6af2b2e0420bbc9a7f000000",
+    "sgv": 90,
+    "date": 1794290400000,
+    "dateString": "2026-11-10T00:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "NOT COMPUTED",
+    "device": "xDrip-LimiTTer",
+    "delta": null
+  },
+  {
+    "_id": "6af2b40c420bbc9a7f000001",
+    "sgv": 92,
+    "date": 1794290700000,
+    "dateString": "2026-11-10T00:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af2b538420bbc9a7f000002",
+    "sgv": 91,
+    "date": 1794291000000,
+    "dateString": "2026-11-10T00:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2b664420bbc9a7f000003",
+    "sgv": 91,
+    "date": 1794291300000,
+    "dateString": "2026-11-10T00:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2b790420bbc9a7f000004",
+    "sgv": 91,
+    "date": 1794291600000,
+    "dateString": "2026-11-10T00:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2b8bc420bbc9a7f000005",
+    "sgv": 92,
+    "date": 1794291900000,
+    "dateString": "2026-11-10T00:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2b9e8420bbc9a7f000006",
+    "sgv": 91,
+    "date": 1794292200000,
+    "dateString": "2026-11-10T00:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2bb14420bbc9a7f000007",
+    "sgv": 89,
+    "date": 1794292500000,
+    "dateString": "2026-11-10T00:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af2bc40420bbc9a7f000008",
+    "sgv": 89,
+    "date": 1794292800000,
+    "dateString": "2026-11-10T00:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2bd6c420bbc9a7f000009",
+    "sgv": 90,
+    "date": 1794293100000,
+    "dateString": "2026-11-10T00:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2be98420bbc9a7f00000a",
+    "sgv": 90,
+    "date": 1794293400000,
+    "dateString": "2026-11-10T00:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2bfc4420bbc9a7f00000b",
+    "sgv": 90,
+    "date": 1794293700000,
+    "dateString": "2026-11-10T00:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2c0f0420bbc9a7f00000c",
+    "sgv": 91,
+    "date": 1794294000000,
+    "dateString": "2026-11-10T01:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2c21c420bbc9a7f00000d",
+    "sgv": 93,
+    "date": 1794294300000,
+    "dateString": "2026-11-10T01:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af2c348420bbc9a7f00000e",
+    "sgv": 93,
+    "date": 1794294600000,
+    "dateString": "2026-11-10T01:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2c474420bbc9a7f00000f",
+    "sgv": 92,
+    "date": 1794294900000,
+    "dateString": "2026-11-10T01:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2c5a0420bbc9a7f000010",
+    "sgv": 92,
+    "date": 1794295200000,
+    "dateString": "2026-11-10T01:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2c6cc420bbc9a7f000011",
+    "sgv": 93,
+    "date": 1794295500000,
+    "dateString": "2026-11-10T01:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2c7f8420bbc9a7f000012",
+    "sgv": 92,
+    "date": 1794295800000,
+    "dateString": "2026-11-10T01:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2c924420bbc9a7f000013",
+    "sgv": 91,
+    "date": 1794296100000,
+    "dateString": "2026-11-10T01:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2ca50420bbc9a7f000014",
+    "sgv": 90,
+    "date": 1794296400000,
+    "dateString": "2026-11-10T01:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2cb7c420bbc9a7f000015",
+    "sgv": 91,
+    "date": 1794296700000,
+    "dateString": "2026-11-10T01:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2cca8420bbc9a7f000016",
+    "sgv": 92,
+    "date": 1794297000000,
+    "dateString": "2026-11-10T01:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2cdd4420bbc9a7f000017",
+    "sgv": 91,
+    "date": 1794297300000,
+    "dateString": "2026-11-10T01:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2cf00420bbc9a7f000018",
+    "sgv": 92,
+    "date": 1794297600000,
+    "dateString": "2026-11-10T02:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2d02c420bbc9a7f000019",
+    "sgv": 94,
+    "date": 1794297900000,
+    "dateString": "2026-11-10T02:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af2d158420bbc9a7f00001a",
+    "sgv": 95,
+    "date": 1794298200000,
+    "dateString": "2026-11-10T02:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2d284420bbc9a7f00001b",
+    "sgv": 94,
+    "date": 1794298500000,
+    "dateString": "2026-11-10T02:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2d3b0420bbc9a7f00001c",
+    "sgv": 93,
+    "date": 1794298800000,
+    "dateString": "2026-11-10T02:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2d4dc420bbc9a7f00001d",
+    "sgv": 94,
+    "date": 1794299100000,
+    "dateString": "2026-11-10T02:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2d608420bbc9a7f00001e",
+    "sgv": 94,
+    "date": 1794299400000,
+    "dateString": "2026-11-10T02:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2d734420bbc9a7f00001f",
+    "sgv": 93,
+    "date": 1794299700000,
+    "dateString": "2026-11-10T02:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2d860420bbc9a7f000020",
+    "sgv": 91,
+    "date": 1794300000000,
+    "dateString": "2026-11-10T02:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af2d98c420bbc9a7f000021",
+    "sgv": 92,
+    "date": 1794300300000,
+    "dateString": "2026-11-10T02:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2dab8420bbc9a7f000022",
+    "sgv": 93,
+    "date": 1794300600000,
+    "dateString": "2026-11-10T02:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2dbe4420bbc9a7f000023",
+    "sgv": 94,
+    "date": 1794300900000,
+    "dateString": "2026-11-10T02:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2dd10420bbc9a7f000024",
+    "sgv": 94,
+    "date": 1794301200000,
+    "dateString": "2026-11-10T03:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2de3c420bbc9a7f000025",
+    "sgv": 95,
+    "date": 1794301500000,
+    "dateString": "2026-11-10T03:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2df68420bbc9a7f000026",
+    "sgv": 97,
+    "date": 1794301800000,
+    "dateString": "2026-11-10T03:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af2e094420bbc9a7f000027",
+    "sgv": 97,
+    "date": 1794302100000,
+    "dateString": "2026-11-10T03:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2e1c0420bbc9a7f000028",
+    "sgv": 95,
+    "date": 1794302400000,
+    "dateString": "2026-11-10T03:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af2e2ec420bbc9a7f000029",
+    "sgv": 95,
+    "date": 1794302700000,
+    "dateString": "2026-11-10T03:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2e418420bbc9a7f00002a",
+    "sgv": 95,
+    "date": 1794303000000,
+    "dateString": "2026-11-10T03:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2e544420bbc9a7f00002b",
+    "sgv": 95,
+    "date": 1794303300000,
+    "dateString": "2026-11-10T03:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2e670420bbc9a7f00002c",
+    "sgv": 93,
+    "date": 1794303600000,
+    "dateString": "2026-11-10T03:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af2e79c420bbc9a7f00002d",
+    "sgv": 93,
+    "date": 1794303900000,
+    "dateString": "2026-11-10T03:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2e8c8420bbc9a7f00002e",
+    "sgv": 95,
+    "date": 1794304200000,
+    "dateString": "2026-11-10T03:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af2e9f4420bbc9a7f00002f",
+    "sgv": 96,
+    "date": 1794304500000,
+    "dateString": "2026-11-10T03:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2eb20420bbc9a7f000030",
+    "sgv": 96,
+    "date": 1794304800000,
+    "dateString": "2026-11-10T04:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2ec4c420bbc9a7f000031",
+    "sgv": 96,
+    "date": 1794305100000,
+    "dateString": "2026-11-10T04:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2ed78420bbc9a7f000032",
+    "sgv": 98,
+    "date": 1794305400000,
+    "dateString": "2026-11-10T04:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af2eea4420bbc9a7f000033",
+    "sgv": 99,
+    "date": 1794305700000,
+    "dateString": "2026-11-10T04:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2efd0420bbc9a7f000034",
+    "sgv": 98,
+    "date": 1794306000000,
+    "dateString": "2026-11-10T04:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2f0fc420bbc9a7f000035",
+    "sgv": 97,
+    "date": 1794306300000,
+    "dateString": "2026-11-10T04:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2f228420bbc9a7f000036",
+    "sgv": 97,
+    "date": 1794306600000,
+    "dateString": "2026-11-10T04:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2f354420bbc9a7f000037",
+    "sgv": 98,
+    "date": 1794306900000,
+    "dateString": "2026-11-10T04:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2f480420bbc9a7f000038",
+    "sgv": 99,
+    "date": 1794307200000,
+    "dateString": "2026-11-10T04:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2f5ac420bbc9a7f000039",
+    "sgv": 99,
+    "date": 1794307500000,
+    "dateString": "2026-11-10T04:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af2f6d8420bbc9a7f00003a",
+    "sgv": 102,
+    "date": 1794307800000,
+    "dateString": "2026-11-10T04:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 3
+  },
+  {
+    "_id": "6af2f804420bbc9a7f00003b",
+    "sgv": 105,
+    "date": 1794308100000,
+    "dateString": "2026-11-10T04:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 3
+  },
+  {
+    "_id": "6af2f930420bbc9a7f00003c",
+    "sgv": 106,
+    "date": 1794308400000,
+    "dateString": "2026-11-10T05:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2fa5c420bbc9a7f00003d",
+    "sgv": 107,
+    "date": 1794308700000,
+    "dateString": "2026-11-10T05:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af2fb88420bbc9a7f00003e",
+    "sgv": 109,
+    "date": 1794309000000,
+    "dateString": "2026-11-10T05:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af2fcb4420bbc9a7f00003f",
+    "sgv": 111,
+    "date": 1794309300000,
+    "dateString": "2026-11-10T05:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af2fde0420bbc9a7f000040",
+    "sgv": 110,
+    "date": 1794309600000,
+    "dateString": "2026-11-10T05:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af2ff0c420bbc9a7f000041",
+    "sgv": 109,
+    "date": 1794309900000,
+    "dateString": "2026-11-10T05:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af30038420bbc9a7f000042",
+    "sgv": 109,
+    "date": 1794310200000,
+    "dateString": "2026-11-10T05:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af30164420bbc9a7f000043",
+    "sgv": 109,
+    "date": 1794310500000,
+    "dateString": "2026-11-10T05:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af30290420bbc9a7f000044",
+    "sgv": 108,
+    "date": 1794310800000,
+    "dateString": "2026-11-10T05:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af303bc420bbc9a7f000045",
+    "sgv": 106,
+    "date": 1794311100000,
+    "dateString": "2026-11-10T05:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af304e8420bbc9a7f000046",
+    "sgv": 106,
+    "date": 1794311400000,
+    "dateString": "2026-11-10T05:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af30614420bbc9a7f000047",
+    "sgv": 108,
+    "date": 1794311700000,
+    "dateString": "2026-11-10T05:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af30740420bbc9a7f000048",
+    "sgv": 108,
+    "date": 1794312000000,
+    "dateString": "2026-11-10T06:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3086c420bbc9a7f000049",
+    "sgv": 108,
+    "date": 1794312300000,
+    "dateString": "2026-11-10T06:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af30998420bbc9a7f00004a",
+    "sgv": 108,
+    "date": 1794312600000,
+    "dateString": "2026-11-10T06:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af30ac4420bbc9a7f00004b",
+    "sgv": 108,
+    "date": 1794312900000,
+    "dateString": "2026-11-10T06:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af30bf0420bbc9a7f00004c",
+    "sgv": 108,
+    "date": 1794313200000,
+    "dateString": "2026-11-10T06:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af30d1c420bbc9a7f00004d",
+    "sgv": 106,
+    "date": 1794313500000,
+    "dateString": "2026-11-10T06:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af30e48420bbc9a7f00004e",
+    "sgv": 105,
+    "date": 1794313800000,
+    "dateString": "2026-11-10T06:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af30f74420bbc9a7f00004f",
+    "sgv": 105,
+    "date": 1794314100000,
+    "dateString": "2026-11-10T06:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af310a0420bbc9a7f000050",
+    "sgv": 105,
+    "date": 1794314400000,
+    "dateString": "2026-11-10T06:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af311cc420bbc9a7f000051",
+    "sgv": 104,
+    "date": 1794314700000,
+    "dateString": "2026-11-10T06:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af312f8420bbc9a7f000052",
+    "sgv": 103,
+    "date": 1794315000000,
+    "dateString": "2026-11-10T06:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af31424420bbc9a7f000053",
+    "sgv": 105,
+    "date": 1794315300000,
+    "dateString": "2026-11-10T06:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af31550420bbc9a7f000054",
+    "sgv": 106,
+    "date": 1794315600000,
+    "dateString": "2026-11-10T07:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af3167c420bbc9a7f000055",
+    "sgv": 106,
+    "date": 1794315900000,
+    "dateString": "2026-11-10T07:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af317a8420bbc9a7f000056",
+    "sgv": 105,
+    "date": 1794316200000,
+    "dateString": "2026-11-10T07:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af318d4420bbc9a7f000057",
+    "sgv": 106,
+    "date": 1794316500000,
+    "dateString": "2026-11-10T07:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af31a00420bbc9a7f000058",
+    "sgv": 106,
+    "date": 1794316800000,
+    "dateString": "2026-11-10T07:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af31b2c420bbc9a7f000059",
+    "sgv": 105,
+    "date": 1794317100000,
+    "dateString": "2026-11-10T07:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af31c58420bbc9a7f00005a",
+    "sgv": 103,
+    "date": 1794317400000,
+    "dateString": "2026-11-10T07:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af31d84420bbc9a7f00005b",
+    "sgv": 103,
+    "date": 1794317700000,
+    "dateString": "2026-11-10T07:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af31eb0420bbc9a7f00005c",
+    "sgv": 104,
+    "date": 1794318000000,
+    "dateString": "2026-11-10T07:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af31fdc420bbc9a7f00005d",
+    "sgv": 103,
+    "date": 1794318300000,
+    "dateString": "2026-11-10T07:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af32108420bbc9a7f00005e",
+    "sgv": 102,
+    "date": 1794318600000,
+    "dateString": "2026-11-10T07:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af32234420bbc9a7f00005f",
+    "sgv": 103,
+    "date": 1794318900000,
+    "dateString": "2026-11-10T07:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af32360420bbc9a7f000060",
+    "sgv": 105,
+    "date": 1794319200000,
+    "dateString": "2026-11-10T08:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af3248c420bbc9a7f000061",
+    "sgv": 106,
+    "date": 1794319500000,
+    "dateString": "2026-11-10T08:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af325b8420bbc9a7f000062",
+    "sgv": 114,
+    "date": 1794319800000,
+    "dateString": "2026-11-10T08:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 8
+  },
+  {
+    "_id": "6af326e4420bbc9a7f000063",
+    "sgv": 124,
+    "date": 1794320100000,
+    "dateString": "2026-11-10T08:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 10
+  },
+  {
+    "_id": "6af32810420bbc9a7f000064",
+    "sgv": 133,
+    "date": 1794320400000,
+    "dateString": "2026-11-10T08:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 9
+  },
+  {
+    "_id": "6af3293c420bbc9a7f000065",
+    "sgv": 140,
+    "date": 1794320700000,
+    "dateString": "2026-11-10T08:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 7
+  },
+  {
+    "_id": "6af32a68420bbc9a7f000066",
+    "sgv": 145,
+    "date": 1794321000000,
+    "dateString": "2026-11-10T08:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 5
+  },
+  {
+    "_id": "6af32b94420bbc9a7f000067",
+    "sgv": 150,
+    "date": 1794321300000,
+    "dateString": "2026-11-10T08:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 5
+  },
+  {
+    "_id": "6af32cc0420bbc9a7f000068",
+    "sgv": 155,
+    "date": 1794321600000,
+    "dateString": "2026-11-10T08:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 5
+  },
+  {
+    "_id": "6af32dec420bbc9a7f000069",
+    "sgv": 157,
+    "date": 1794321900000,
+    "dateString": "2026-11-10T08:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  },
+  {
+    "_id": "6af32f18420bbc9a7f00006a",
+    "sgv": 158,
+    "date": 1794322200000,
+    "dateString": "2026-11-10T08:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af33044420bbc9a7f00006b",
+    "sgv": 156,
+    "date": 1794322500000,
+    "dateString": "2026-11-10T08:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af33170420bbc9a7f00006c",
+    "sgv": 157,
+    "date": 1794322800000,
+    "dateString": "2026-11-10T09:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af3329c420bbc9a7f00006d",
+    "sgv": 157,
+    "date": 1794323100000,
+    "dateString": "2026-11-10T09:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af333c8420bbc9a7f00006e",
+    "sgv": 155,
+    "date": 1794323400000,
+    "dateString": "2026-11-10T09:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af334f4420bbc9a7f00006f",
+    "sgv": 153,
+    "date": 1794323700000,
+    "dateString": "2026-11-10T09:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af33620420bbc9a7f000070",
+    "sgv": 152,
+    "date": 1794324000000,
+    "dateString": "2026-11-10T09:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3374c420bbc9a7f000071",
+    "sgv": 151,
+    "date": 1794324300000,
+    "dateString": "2026-11-10T09:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af33878420bbc9a7f000072",
+    "sgv": 149,
+    "date": 1794324600000,
+    "dateString": "2026-11-10T09:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af339a4420bbc9a7f000073",
+    "sgv": 146,
+    "date": 1794324900000,
+    "dateString": "2026-11-10T09:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af33ad0420bbc9a7f000074",
+    "sgv": 145,
+    "date": 1794325200000,
+    "dateString": "2026-11-10T09:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af33bfc420bbc9a7f000075",
+    "sgv": 145,
+    "date": 1794325500000,
+    "dateString": "2026-11-10T09:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af33d28420bbc9a7f000076",
+    "sgv": 144,
+    "date": 1794325800000,
+    "dateString": "2026-11-10T09:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af33e54420bbc9a7f000077",
+    "sgv": 143,
+    "date": 1794326100000,
+    "dateString": "2026-11-10T09:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af33f80420bbc9a7f000078",
+    "sgv": 143,
+    "date": 1794326400000,
+    "dateString": "2026-11-10T10:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af340ac420bbc9a7f000079",
+    "sgv": 144,
+    "date": 1794326700000,
+    "dateString": "2026-11-10T10:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af341d8420bbc9a7f00007a",
+    "sgv": 143,
+    "date": 1794327000000,
+    "dateString": "2026-11-10T10:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af34304420bbc9a7f00007b",
+    "sgv": 141,
+    "date": 1794327300000,
+    "dateString": "2026-11-10T10:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af34430420bbc9a7f00007c",
+    "sgv": 140,
+    "date": 1794327600000,
+    "dateString": "2026-11-10T10:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3455c420bbc9a7f00007d",
+    "sgv": 139,
+    "date": 1794327900000,
+    "dateString": "2026-11-10T10:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af34688420bbc9a7f00007e",
+    "sgv": 138,
+    "date": 1794328200000,
+    "dateString": "2026-11-10T10:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af347b4420bbc9a7f00007f",
+    "sgv": 135,
+    "date": 1794328500000,
+    "dateString": "2026-11-10T10:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af348e0420bbc9a7f000080",
+    "sgv": 134,
+    "date": 1794328800000,
+    "dateString": "2026-11-10T10:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af34a0c420bbc9a7f000081",
+    "sgv": 134,
+    "date": 1794329100000,
+    "dateString": "2026-11-10T10:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af34b38420bbc9a7f000082",
+    "sgv": 134,
+    "date": 1794329400000,
+    "dateString": "2026-11-10T10:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af34c64420bbc9a7f000083",
+    "sgv": 133,
+    "date": 1794329700000,
+    "dateString": "2026-11-10T10:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af34d90420bbc9a7f000084",
+    "sgv": 132,
+    "date": 1794330000000,
+    "dateString": "2026-11-10T11:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af34ebc420bbc9a7f000085",
+    "sgv": 133,
+    "date": 1794330300000,
+    "dateString": "2026-11-10T11:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af34fe8420bbc9a7f000086",
+    "sgv": 133,
+    "date": 1794330600000,
+    "dateString": "2026-11-10T11:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af35114420bbc9a7f000087",
+    "sgv": 132,
+    "date": 1794330900000,
+    "dateString": "2026-11-10T11:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af35240420bbc9a7f000088",
+    "sgv": 130,
+    "date": 1794331200000,
+    "dateString": "2026-11-10T11:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3536c420bbc9a7f000089",
+    "sgv": 129,
+    "date": 1794331500000,
+    "dateString": "2026-11-10T11:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af35498420bbc9a7f00008a",
+    "sgv": 129,
+    "date": 1794331800000,
+    "dateString": "2026-11-10T11:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af355c4420bbc9a7f00008b",
+    "sgv": 126,
+    "date": 1794332100000,
+    "dateString": "2026-11-10T11:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af356f0420bbc9a7f00008c",
+    "sgv": 125,
+    "date": 1794332400000,
+    "dateString": "2026-11-10T11:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3581c420bbc9a7f00008d",
+    "sgv": 125,
+    "date": 1794332700000,
+    "dateString": "2026-11-10T11:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af35948420bbc9a7f00008e",
+    "sgv": 126,
+    "date": 1794333000000,
+    "dateString": "2026-11-10T11:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af35a74420bbc9a7f00008f",
+    "sgv": 125,
+    "date": 1794333300000,
+    "dateString": "2026-11-10T11:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af35ba0420bbc9a7f000090",
+    "sgv": 124,
+    "date": 1794333600000,
+    "dateString": "2026-11-10T12:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af35ccc420bbc9a7f000091",
+    "sgv": 125,
+    "date": 1794333900000,
+    "dateString": "2026-11-10T12:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af35df8420bbc9a7f000092",
+    "sgv": 126,
+    "date": 1794334200000,
+    "dateString": "2026-11-10T12:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af35f24420bbc9a7f000093",
+    "sgv": 124,
+    "date": 1794334500000,
+    "dateString": "2026-11-10T12:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af36050420bbc9a7f000094",
+    "sgv": 122,
+    "date": 1794334800000,
+    "dateString": "2026-11-10T12:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3617c420bbc9a7f000095",
+    "sgv": 130,
+    "date": 1794335100000,
+    "dateString": "2026-11-10T12:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 8
+  },
+  {
+    "_id": "6af362a8420bbc9a7f000096",
+    "sgv": 138,
+    "date": 1794335400000,
+    "dateString": "2026-11-10T12:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 8
+  },
+  {
+    "_id": "6af363d4420bbc9a7f000097",
+    "sgv": 144,
+    "date": 1794335700000,
+    "dateString": "2026-11-10T12:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 6
+  },
+  {
+    "_id": "6af36500420bbc9a7f000098",
+    "sgv": 149,
+    "date": 1794336000000,
+    "dateString": "2026-11-10T12:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 5
+  },
+  {
+    "_id": "6af3662c420bbc9a7f000099",
+    "sgv": 154,
+    "date": 1794336300000,
+    "dateString": "2026-11-10T12:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 5
+  },
+  {
+    "_id": "6af36758420bbc9a7f00009a",
+    "sgv": 159,
+    "date": 1794336600000,
+    "dateString": "2026-11-10T12:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 5
+  },
+  {
+    "_id": "6af36884420bbc9a7f00009b",
+    "sgv": 162,
+    "date": 1794336900000,
+    "dateString": "2026-11-10T12:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 3
+  },
+  {
+    "_id": "6af369b0420bbc9a7f00009c",
+    "sgv": 162,
+    "date": 1794337200000,
+    "dateString": "2026-11-10T13:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af36adc420bbc9a7f00009d",
+    "sgv": 161,
+    "date": 1794337500000,
+    "dateString": "2026-11-10T13:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af36c08420bbc9a7f00009e",
+    "sgv": 160,
+    "date": 1794337800000,
+    "dateString": "2026-11-10T13:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af36d34420bbc9a7f00009f",
+    "sgv": 159,
+    "date": 1794338100000,
+    "dateString": "2026-11-10T13:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af36e60420bbc9a7f0000a0",
+    "sgv": 156,
+    "date": 1794338400000,
+    "dateString": "2026-11-10T13:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af36f8c420bbc9a7f0000a1",
+    "sgv": 153,
+    "date": 1794338700000,
+    "dateString": "2026-11-10T13:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af370b8420bbc9a7f0000a2",
+    "sgv": 152,
+    "date": 1794339000000,
+    "dateString": "2026-11-10T13:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af371e4420bbc9a7f0000a3",
+    "sgv": 150,
+    "date": 1794339300000,
+    "dateString": "2026-11-10T13:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af37310420bbc9a7f0000a4",
+    "sgv": 147,
+    "date": 1794339600000,
+    "dateString": "2026-11-10T13:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af3743c420bbc9a7f0000a5",
+    "sgv": 146,
+    "date": 1794339900000,
+    "dateString": "2026-11-10T13:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af37568420bbc9a7f0000a6",
+    "sgv": 146,
+    "date": 1794340200000,
+    "dateString": "2026-11-10T13:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af37694420bbc9a7f0000a7",
+    "sgv": 146,
+    "date": 1794340500000,
+    "dateString": "2026-11-10T13:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af377c0420bbc9a7f0000a8",
+    "sgv": 144,
+    "date": 1794340800000,
+    "dateString": "2026-11-10T14:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af378ec420bbc9a7f0000a9",
+    "sgv": 143,
+    "date": 1794341100000,
+    "dateString": "2026-11-10T14:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af37a18420bbc9a7f0000aa",
+    "sgv": 143,
+    "date": 1794341400000,
+    "dateString": "2026-11-10T14:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af37b44420bbc9a7f0000ab",
+    "sgv": 142,
+    "date": 1794341700000,
+    "dateString": "2026-11-10T14:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af37c70420bbc9a7f0000ac",
+    "sgv": 140,
+    "date": 1794342000000,
+    "dateString": "2026-11-10T14:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af37d9c420bbc9a7f0000ad",
+    "sgv": 137,
+    "date": 1794342300000,
+    "dateString": "2026-11-10T14:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af37ec8420bbc9a7f0000ae",
+    "sgv": 135,
+    "date": 1794342600000,
+    "dateString": "2026-11-10T14:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af37ff4420bbc9a7f0000af",
+    "sgv": 135,
+    "date": 1794342900000,
+    "dateString": "2026-11-10T14:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af38120420bbc9a7f0000b0",
+    "sgv": 133,
+    "date": 1794343200000,
+    "dateString": "2026-11-10T14:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3824c420bbc9a7f0000b1",
+    "sgv": 131,
+    "date": 1794343500000,
+    "dateString": "2026-11-10T14:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af38378420bbc9a7f0000b2",
+    "sgv": 131,
+    "date": 1794343800000,
+    "dateString": "2026-11-10T14:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af384a4420bbc9a7f0000b3",
+    "sgv": 132,
+    "date": 1794344100000,
+    "dateString": "2026-11-10T14:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af385d0420bbc9a7f0000b4",
+    "sgv": 131,
+    "date": 1794344400000,
+    "dateString": "2026-11-10T15:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af386fc420bbc9a7f0000b5",
+    "sgv": 130,
+    "date": 1794344700000,
+    "dateString": "2026-11-10T15:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af38828420bbc9a7f0000b6",
+    "sgv": 129,
+    "date": 1794345000000,
+    "dateString": "2026-11-10T15:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af38954420bbc9a7f0000b7",
+    "sgv": 129,
+    "date": 1794345300000,
+    "dateString": "2026-11-10T15:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af38a80420bbc9a7f0000b8",
+    "sgv": 127,
+    "date": 1794345600000,
+    "dateString": "2026-11-10T15:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af38bac420bbc9a7f0000b9",
+    "sgv": 125,
+    "date": 1794345900000,
+    "dateString": "2026-11-10T15:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af38cd8420bbc9a7f0000ba",
+    "sgv": 123,
+    "date": 1794346200000,
+    "dateString": "2026-11-10T15:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af38e04420bbc9a7f0000bb",
+    "sgv": 123,
+    "date": 1794346500000,
+    "dateString": "2026-11-10T15:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af38f30420bbc9a7f0000bc",
+    "sgv": 122,
+    "date": 1794346800000,
+    "dateString": "2026-11-10T15:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3905c420bbc9a7f0000bd",
+    "sgv": 120,
+    "date": 1794347100000,
+    "dateString": "2026-11-10T15:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af39188420bbc9a7f0000be",
+    "sgv": 119,
+    "date": 1794347400000,
+    "dateString": "2026-11-10T15:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af392b4420bbc9a7f0000bf",
+    "sgv": 120,
+    "date": 1794347700000,
+    "dateString": "2026-11-10T15:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af393e0420bbc9a7f0000c0",
+    "sgv": 121,
+    "date": 1794348000000,
+    "dateString": "2026-11-10T16:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af3950c420bbc9a7f0000c1",
+    "sgv": 120,
+    "date": 1794348300000,
+    "dateString": "2026-11-10T16:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af39638420bbc9a7f0000c2",
+    "sgv": 118,
+    "date": 1794348600000,
+    "dateString": "2026-11-10T16:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af39764420bbc9a7f0000c3",
+    "sgv": 118,
+    "date": 1794348900000,
+    "dateString": "2026-11-10T16:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af39890420bbc9a7f0000c4",
+    "sgv": 118,
+    "date": 1794349200000,
+    "dateString": "2026-11-10T16:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af399bc420bbc9a7f0000c5",
+    "sgv": 116,
+    "date": 1794349500000,
+    "dateString": "2026-11-10T16:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af39ae8420bbc9a7f0000c6",
+    "sgv": 113,
+    "date": 1794349800000,
+    "dateString": "2026-11-10T16:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af39c14420bbc9a7f0000c7",
+    "sgv": 113,
+    "date": 1794350100000,
+    "dateString": "2026-11-10T16:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af39d40420bbc9a7f0000c8",
+    "sgv": 113,
+    "date": 1794350400000,
+    "dateString": "2026-11-10T16:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af39e6c420bbc9a7f0000c9",
+    "sgv": 112,
+    "date": 1794350700000,
+    "dateString": "2026-11-10T16:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af39f98420bbc9a7f0000ca",
+    "sgv": 111,
+    "date": 1794351000000,
+    "dateString": "2026-11-10T16:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3a0c4420bbc9a7f0000cb",
+    "sgv": 112,
+    "date": 1794351300000,
+    "dateString": "2026-11-10T16:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af3a1f0420bbc9a7f0000cc",
+    "sgv": 113,
+    "date": 1794351600000,
+    "dateString": "2026-11-10T17:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af3a31c420bbc9a7f0000cd",
+    "sgv": 112,
+    "date": 1794351900000,
+    "dateString": "2026-11-10T17:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3a448420bbc9a7f0000ce",
+    "sgv": 111,
+    "date": 1794352200000,
+    "dateString": "2026-11-10T17:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3a574420bbc9a7f0000cf",
+    "sgv": 110,
+    "date": 1794352500000,
+    "dateString": "2026-11-10T17:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3a6a0420bbc9a7f0000d0",
+    "sgv": 110,
+    "date": 1794352800000,
+    "dateString": "2026-11-10T17:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3a7cc420bbc9a7f0000d1",
+    "sgv": 109,
+    "date": 1794353100000,
+    "dateString": "2026-11-10T17:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3a8f8420bbc9a7f0000d2",
+    "sgv": 106,
+    "date": 1794353400000,
+    "dateString": "2026-11-10T17:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af3aa24420bbc9a7f0000d3",
+    "sgv": 105,
+    "date": 1794353700000,
+    "dateString": "2026-11-10T17:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3ab50420bbc9a7f0000d4",
+    "sgv": 106,
+    "date": 1794354000000,
+    "dateString": "2026-11-10T17:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af3ac7c420bbc9a7f0000d5",
+    "sgv": 106,
+    "date": 1794354300000,
+    "dateString": "2026-11-10T17:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3ada8420bbc9a7f0000d6",
+    "sgv": 105,
+    "date": 1794354600000,
+    "dateString": "2026-11-10T17:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3aed4420bbc9a7f0000d7",
+    "sgv": 105,
+    "date": 1794354900000,
+    "dateString": "2026-11-10T17:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3b000420bbc9a7f0000d8",
+    "sgv": 106,
+    "date": 1794355200000,
+    "dateString": "2026-11-10T18:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af3b12c420bbc9a7f0000d9",
+    "sgv": 106,
+    "date": 1794355500000,
+    "dateString": "2026-11-10T18:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3b258420bbc9a7f0000da",
+    "sgv": 105,
+    "date": 1794355800000,
+    "dateString": "2026-11-10T18:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3b384420bbc9a7f0000db",
+    "sgv": 104,
+    "date": 1794356100000,
+    "dateString": "2026-11-10T18:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3b4b0420bbc9a7f0000dc",
+    "sgv": 104,
+    "date": 1794356400000,
+    "dateString": "2026-11-10T18:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3b5dc420bbc9a7f0000dd",
+    "sgv": 103,
+    "date": 1794356700000,
+    "dateString": "2026-11-10T18:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3b708420bbc9a7f0000de",
+    "sgv": 101,
+    "date": 1794357000000,
+    "dateString": "2026-11-10T18:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3b834420bbc9a7f0000df",
+    "sgv": 116,
+    "date": 1794357300000,
+    "dateString": "2026-11-10T18:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 15
+  },
+  {
+    "_id": "6af3b960420bbc9a7f0000e0",
+    "sgv": 132,
+    "date": 1794357600000,
+    "dateString": "2026-11-10T18:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 16
+  },
+  {
+    "_id": "6af3ba8c420bbc9a7f0000e1",
+    "sgv": 147,
+    "date": 1794357900000,
+    "dateString": "2026-11-10T18:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 15
+  },
+  {
+    "_id": "6af3bbb8420bbc9a7f0000e2",
+    "sgv": 159,
+    "date": 1794358200000,
+    "dateString": "2026-11-10T18:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 12
+  },
+  {
+    "_id": "6af3bce4420bbc9a7f0000e3",
+    "sgv": 170,
+    "date": 1794358500000,
+    "dateString": "2026-11-10T18:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 11
+  },
+  {
+    "_id": "6af3be10420bbc9a7f0000e4",
+    "sgv": 180,
+    "date": 1794358800000,
+    "dateString": "2026-11-10T19:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 10
+  },
+  {
+    "_id": "6af3bf3c420bbc9a7f0000e5",
+    "sgv": 188,
+    "date": 1794359100000,
+    "dateString": "2026-11-10T19:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 8
+  },
+  {
+    "_id": "6af3c068420bbc9a7f0000e6",
+    "sgv": 192,
+    "date": 1794359400000,
+    "dateString": "2026-11-10T19:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 4
+  },
+  {
+    "_id": "6af3c194420bbc9a7f0000e7",
+    "sgv": 191,
+    "date": 1794359700000,
+    "dateString": "2026-11-10T19:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3c2c0420bbc9a7f0000e8",
+    "sgv": 189,
+    "date": 1794360000000,
+    "dateString": "2026-11-10T19:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3c3ec420bbc9a7f0000e9",
+    "sgv": 187,
+    "date": 1794360300000,
+    "dateString": "2026-11-10T19:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3c518420bbc9a7f0000ea",
+    "sgv": 184,
+    "date": 1794360600000,
+    "dateString": "2026-11-10T19:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af3c644420bbc9a7f0000eb",
+    "sgv": 180,
+    "date": 1794360900000,
+    "dateString": "2026-11-10T19:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "DoubleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -4
+  },
+  {
+    "_id": "6af3c770420bbc9a7f0000ec",
+    "sgv": 179,
+    "date": 1794361200000,
+    "dateString": "2026-11-10T19:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3c89c420bbc9a7f0000ed",
+    "sgv": 178,
+    "date": 1794361500000,
+    "dateString": "2026-11-10T19:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3c9c8420bbc9a7f0000ee",
+    "sgv": 176,
+    "date": 1794361800000,
+    "dateString": "2026-11-10T19:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3caf4420bbc9a7f0000ef",
+    "sgv": 174,
+    "date": 1794362100000,
+    "dateString": "2026-11-10T19:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3cc20420bbc9a7f0000f0",
+    "sgv": 173,
+    "date": 1794362400000,
+    "dateString": "2026-11-10T20:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3cd4c420bbc9a7f0000f1",
+    "sgv": 173,
+    "date": 1794362700000,
+    "dateString": "2026-11-10T20:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3ce78420bbc9a7f0000f2",
+    "sgv": 171,
+    "date": 1794363000000,
+    "dateString": "2026-11-10T20:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3cfa4420bbc9a7f0000f3",
+    "sgv": 168,
+    "date": 1794363300000,
+    "dateString": "2026-11-10T20:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af3d0d0420bbc9a7f0000f4",
+    "sgv": 166,
+    "date": 1794363600000,
+    "dateString": "2026-11-10T20:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3d1fc420bbc9a7f0000f5",
+    "sgv": 164,
+    "date": 1794363900000,
+    "dateString": "2026-11-10T20:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3d328420bbc9a7f0000f6",
+    "sgv": 162,
+    "date": 1794364200000,
+    "dateString": "2026-11-10T20:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3d454420bbc9a7f0000f7",
+    "sgv": 159,
+    "date": 1794364500000,
+    "dateString": "2026-11-10T20:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af3d580420bbc9a7f0000f8",
+    "sgv": 157,
+    "date": 1794364800000,
+    "dateString": "2026-11-10T20:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3d6ac420bbc9a7f0000f9",
+    "sgv": 157,
+    "date": 1794365100000,
+    "dateString": "2026-11-10T20:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3d7d8420bbc9a7f0000fa",
+    "sgv": 157,
+    "date": 1794365400000,
+    "dateString": "2026-11-10T20:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3d904420bbc9a7f0000fb",
+    "sgv": 155,
+    "date": 1794365700000,
+    "dateString": "2026-11-10T20:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3da30420bbc9a7f0000fc",
+    "sgv": 154,
+    "date": 1794366000000,
+    "dateString": "2026-11-10T21:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3db5c420bbc9a7f0000fd",
+    "sgv": 153,
+    "date": 1794366300000,
+    "dateString": "2026-11-10T21:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3dc88420bbc9a7f0000fe",
+    "sgv": 153,
+    "date": 1794366600000,
+    "dateString": "2026-11-10T21:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3ddb4420bbc9a7f0000ff",
+    "sgv": 151,
+    "date": 1794366900000,
+    "dateString": "2026-11-10T21:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3dee0420bbc9a7f000100",
+    "sgv": 148,
+    "date": 1794367200000,
+    "dateString": "2026-11-10T21:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -3
+  },
+  {
+    "_id": "6af3e00c420bbc9a7f000101",
+    "sgv": 146,
+    "date": 1794367500000,
+    "dateString": "2026-11-10T21:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3e138420bbc9a7f000102",
+    "sgv": 145,
+    "date": 1794367800000,
+    "dateString": "2026-11-10T21:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3e264420bbc9a7f000103",
+    "sgv": 143,
+    "date": 1794368100000,
+    "dateString": "2026-11-10T21:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3e390420bbc9a7f000104",
+    "sgv": 141,
+    "date": 1794368400000,
+    "dateString": "2026-11-10T21:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3e4bc420bbc9a7f000105",
+    "sgv": 141,
+    "date": 1794368700000,
+    "dateString": "2026-11-10T21:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3e5e8420bbc9a7f000106",
+    "sgv": 141,
+    "date": 1794369000000,
+    "dateString": "2026-11-10T21:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3e714420bbc9a7f000107",
+    "sgv": 140,
+    "date": 1794369300000,
+    "dateString": "2026-11-10T21:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3e840420bbc9a7f000108",
+    "sgv": 139,
+    "date": 1794369600000,
+    "dateString": "2026-11-10T22:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3e96c420bbc9a7f000109",
+    "sgv": 139,
+    "date": 1794369900000,
+    "dateString": "2026-11-10T22:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3ea98420bbc9a7f00010a",
+    "sgv": 139,
+    "date": 1794370200000,
+    "dateString": "2026-11-10T22:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3ebc4420bbc9a7f00010b",
+    "sgv": 137,
+    "date": 1794370500000,
+    "dateString": "2026-11-10T22:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3ecf0420bbc9a7f00010c",
+    "sgv": 135,
+    "date": 1794370800000,
+    "dateString": "2026-11-10T22:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3ee1c420bbc9a7f00010d",
+    "sgv": 133,
+    "date": 1794371100000,
+    "dateString": "2026-11-10T22:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3ef48420bbc9a7f00010e",
+    "sgv": 132,
+    "date": 1794371400000,
+    "dateString": "2026-11-10T22:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3f074420bbc9a7f00010f",
+    "sgv": 131,
+    "date": 1794371700000,
+    "dateString": "2026-11-10T22:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3f1a0420bbc9a7f000110",
+    "sgv": 129,
+    "date": 1794372000000,
+    "dateString": "2026-11-10T22:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3f2cc420bbc9a7f000111",
+    "sgv": 128,
+    "date": 1794372300000,
+    "dateString": "2026-11-10T22:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3f3f8420bbc9a7f000112",
+    "sgv": 129,
+    "date": 1794372600000,
+    "dateString": "2026-11-10T22:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af3f524420bbc9a7f000113",
+    "sgv": 130,
+    "date": 1794372900000,
+    "dateString": "2026-11-10T22:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 1
+  },
+  {
+    "_id": "6af3f650420bbc9a7f000114",
+    "sgv": 129,
+    "date": 1794373200000,
+    "dateString": "2026-11-10T23:00:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3f77c420bbc9a7f000115",
+    "sgv": 128,
+    "date": 1794373500000,
+    "dateString": "2026-11-10T23:05:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3f8a8420bbc9a7f000116",
+    "sgv": 128,
+    "date": 1794373800000,
+    "dateString": "2026-11-10T23:10:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3f9d4420bbc9a7f000117",
+    "sgv": 127,
+    "date": 1794374100000,
+    "dateString": "2026-11-10T23:15:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3fb00420bbc9a7f000118",
+    "sgv": 125,
+    "date": 1794374400000,
+    "dateString": "2026-11-10T23:20:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3fc2c420bbc9a7f000119",
+    "sgv": 123,
+    "date": 1794374700000,
+    "dateString": "2026-11-10T23:25:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -2
+  },
+  {
+    "_id": "6af3fd58420bbc9a7f00011a",
+    "sgv": 122,
+    "date": 1794375000000,
+    "dateString": "2026-11-10T23:30:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af3fe84420bbc9a7f00011b",
+    "sgv": 122,
+    "date": 1794375300000,
+    "dateString": "2026-11-10T23:35:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af3ffb0420bbc9a7f00011c",
+    "sgv": 121,
+    "date": 1794375600000,
+    "dateString": "2026-11-10T23:40:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af400dc420bbc9a7f00011d",
+    "sgv": 120,
+    "date": 1794375900000,
+    "dateString": "2026-11-10T23:45:00.000-06:00",
+    "type": "sgv",
+    "direction": "FortyFiveDown",
+    "device": "xDrip-LimiTTer",
+    "delta": -1
+  },
+  {
+    "_id": "6af40208420bbc9a7f00011e",
+    "sgv": 120,
+    "date": 1794376200000,
+    "dateString": "2026-11-10T23:50:00.000-06:00",
+    "type": "sgv",
+    "direction": "Flat",
+    "device": "xDrip-LimiTTer",
+    "delta": 0
+  },
+  {
+    "_id": "6af40334420bbc9a7f00011f",
+    "sgv": 122,
+    "date": 1794376500000,
+    "dateString": "2026-11-10T23:55:00.000-06:00",
+    "type": "sgv",
+    "direction": "SingleUp",
+    "device": "xDrip-LimiTTer",
+    "delta": 2
+  }
+]
