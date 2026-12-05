@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M3-T2",
+  "current_task": "M3-T3",
   "blocked_on": null,
   "milestones": [
     {
@@ -192,12 +192,12 @@
         {
           "id": "M3-T2",
           "desc": "SQLite schema + migrations",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M3-T1"
           ],
-          "commit": null
+          "commit": "dae9bab"
         },
         {
           "id": "M3-T3",
