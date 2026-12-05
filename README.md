@@ -68,6 +68,52 @@ Four documented dummies are allowlisted **by exact value** (the token examples i
 an entry stops matching anything, so the list cannot rot into a blanket exemption. A
 finding prints the path, line, rule and the value's length — never the value.
 
+## The SQLite mirror (M3-T2)
+
+`~/glucose/data/glucose.sqlite` (outside the repo) is a projection of the Nightscout store.
+`glucoseledger.store` owns its schema, its migrations and the rules the mirror cannot break —
+the prohibitions from PRD §Closed-World Invariants that SQLite can express are CHECK
+constraints and triggers, not conventions:
+
+```bash
+make db-init          # create or migrate; a second run applies nothing
+make db-info          # JSON: schema version, migrations, row counts
+make db-init DB=/tmp/x.sqlite   # or set GLUCOSE_DB
+```
+
+| Table | Contents | Rule |
+|---|---|---|
+| `entries_raw` | `/api/v1/entries` rows verbatim (`_id`, `sgv`, `date` ms UTC, `dateString`, `type`, `direction`, `device`, `delta`) + `fetched_at` | append-only, `INSERT OR IGNORE` on `_id` |
+| `treatments_raw` | `/api/v1/treatments` rows (`eventType`, `created_at`, `date`, `carbs`, `notes`, `enteredBy`) | append-only, same dedupe |
+| `imports_raw` | Lingo/Clarity CSV rows: `source_file`, `source`, `row_no`, `ts_local`, `tz`, `ts_utc_ms`, `glucose_mgdl` | append-only, keyed `(source_file, row_no)`; **never** unioned into a live metric |
+| `quality_flags` | `entry_id`, `flag` (`warmup`, `gap`, `compression_suspect`, `sensor_change`), `detail` | rebuildable; flags annotate, never delete |
+| `metrics_daily` | per local day: `n`, `coverage_pct`, `gap_count`, mean, TIR/TBR/TAR, CV%, GMI, `insufficient_data`, `code_version` | no number below the gate (below) |
+| `metrics_windows` | the same columns over `window_start` + `window_days` | same gate |
+
+What the DDL itself refuses:
+
+- **UPDATE, DELETE and `INSERT OR REPLACE`** on the three raw tables — `BEFORE` triggers
+  `RAISE(ABORT)`. The connection sets `recursive_triggers`, because without it REPLACE
+  deletes the conflicting row *without* firing the trigger and would silently rewrite
+  history. `INSERT OR IGNORE` is the only write path onto an existing `_id`.
+- **A glucose value that is not a positive integer** (`sgv = 0`, negative, or text) — a
+  zero-fill or a forward-fill cannot be stored even by hand.
+- **A metric below the data threshold** — `insufficient_data = 0` requires
+  `coverage_pct >= 70`, `n >= 1` and every metric column non-NULL; `insufficient_data = 1`
+  requires every metric column NULL. `min_n` is a metric-layer constant and lands in M4.
+- **Imports that look live** — `imports_raw.source` is constrained to the exporters, it has
+  no foreign key into `entries_raw`, and `v_live_entries` (the metrics read path) selects
+  from `entries_raw` alone; a test asserts no view mentions `imports_raw`.
+- **Local time as a sort key** — raw times are epoch ms UTC. The only local date is the
+  `YYYY-MM-DD` key of the derived tables, which the metrics code renders in
+  `America/Chicago` explicitly.
+
+Migrations are an ordered tuple applied one transaction each and stamped in
+`PRAGMA user_version` plus `schema_migrations`. Applying twice is a no-op; a database newer
+than the code is refused instead of downgraded; a model change is a new migration appended
+to `MIGRATIONS`, never an edit to the applied one. Nothing in the module reads a clock, the
+environment or the network, so the same code produces the same schema bytes.
+
 ## Not a medical device
 
 Descriptive statistics only. No diagnosis, no dosing, no safety alerting. See the

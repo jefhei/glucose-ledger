@@ -8,8 +8,9 @@ BACKUP_ROOT ?= $(HOME)/backups/glucose
 BACKUP_RETENTION ?= 14
 BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
+DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill sync status
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info sync status
 
 verify: lint secretcheck test
 
@@ -59,6 +60,15 @@ backup-cron:
 # remove the container. Exit 1 = the backup is not restorable, 2 = no stack / no dump.
 drill:
 	@bash scripts/restore_drill.sh --backup-root $(BACKUP_ROOT)
+
+# M3-T2: create or migrate the SQLite mirror (`~/glucose/data/glucose.sqlite` by default).
+# Idempotent — running it twice applies nothing the second time, so it is safe on a cron.
+db-init:
+	@PYTHONPATH=src $(PY) -m glucoseledger.store init --db $(DB)
+
+# Rows per table, schema version and migration list as JSON. Exit 2 = no database there.
+db-info:
+	@PYTHONPATH=src $(PY) -m glucoseledger.store info --db $(DB)
 
 sync:
 	@$(PY) -m glucoseledger sync
