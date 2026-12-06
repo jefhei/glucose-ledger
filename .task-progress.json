@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M3-T3",
+  "current_task": "M3-T4",
   "blocked_on": null,
   "milestones": [
     {
@@ -202,12 +202,12 @@
         {
           "id": "M3-T3",
           "desc": "Nightscout client with watermark + retries",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M3-T2"
           ],
-          "commit": null
+          "commit": "6347c99"
         },
         {
           "id": "M3-T4",
