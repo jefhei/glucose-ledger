@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M3-T4",
+  "current_task": "M3-T5",
   "blocked_on": null,
   "milestones": [
     {
@@ -212,12 +212,12 @@
         {
           "id": "M3-T4",
           "desc": "INSERT OR IGNORE + idempotency test",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M3-T3"
           ],
-          "commit": null
+          "commit": "b0b786d"
         },
         {
           "id": "M3-T5",
