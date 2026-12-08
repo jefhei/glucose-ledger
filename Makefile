@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info sync status
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status
 
 verify: lint secretcheck test
 
@@ -69,6 +69,16 @@ db-init:
 # Rows per table, schema version and migration list as JSON. Exit 2 = no database there.
 db-info:
 	@PYTHONPATH=src $(PY) -m glucoseledger.store info --db $(DB)
+
+# M3-T5: import an offline CSV export (Lingo) into imports_raw — never into the live series.
+# The importer reads no clock, so the caller stamps the run: `make import-csv INGESTED_AT=...`
+# or `CSV=other.csv make import-csv`. Parse without writing: `make import-csv DRY_RUN=--dry-run`.
+CSV ?= fixtures/lingo_export.csv
+INGESTED_AT ?= $(shell date +%s%3N)
+DRY_RUN ?=
+import-csv:
+	@PYTHONPATH=src $(PY) -m glucoseledger.importer $(CSV) --db $(DB) \
+		$(if $(INGESTED_AT),--ingested-at $(INGESTED_AT)) $(DRY_RUN)
 
 sync:
 	@$(PY) -m glucoseledger sync

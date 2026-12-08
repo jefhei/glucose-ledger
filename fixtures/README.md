@@ -118,7 +118,8 @@ with all 288 samples present. That overlap is the point: any code that unions
 day to 100% coverage. The invariant "`imports_raw` is never joined into a live metric" has
 a fixture that will actually catch it.
 
-Three properties the importer (M6-T1) must handle, all present on purpose:
+Three properties the importer (M3-T5, and the M6-T1 normaliser downstream of it) handles,
+all present on purpose:
 
 - **Header** is exactly `Timestamp,Glucose (mg/dL)` and timestamps are **local wall clock
   without an offset** (`2026-11-11 14:35`). The importer must attach `America/Chicago`
