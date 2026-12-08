@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M3-T5",
+  "current_task": "M3-T6",
   "blocked_on": null,
   "milestones": [
     {
@@ -222,12 +222,12 @@
         {
           "id": "M3-T5",
           "desc": "CSV importer -> imports_raw only",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M3-T2"
           ],
-          "commit": null
+          "commit": "39b5845"
         },
         {
           "id": "M3-T6",
