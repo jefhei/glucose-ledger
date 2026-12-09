@@ -80,8 +80,17 @@ import-csv:
 	@PYTHONPATH=src $(PY) -m glucoseledger.importer $(CSV) --db $(DB) \
 		$(if $(INGESTED_AT),--ingested-at $(INGESTED_AT)) $(DRY_RUN)
 
+# M3-T6: one ETL run. Exits 0 with a JSON run report even when nothing was new; 1 when the
+# store could not be read (nothing was written); 2 for a config/schema problem. `NOW_MS=...`
+# pins the run's stamp instead of reading the clock.
+NOW_MS ?=
 sync:
-	@$(PY) -m glucoseledger sync
+	@PYTHONPATH=src $(PY) -m glucoseledger sync --db $(DB) --secret-env $(STACK_ENV) \
+		$(if $(NOW_MS),--now-ms $(NOW_MS))
 
+# M3-T6: what is in the mirror — counts, last watermark, imported files and gaps > 30 min.
+# No network and no secrets file, so it also works against a copy of the database.
+# `STATUS_FORMAT=text` prints the same numbers for a terminal instead of JSON.
+STATUS_FORMAT ?= json
 status:
-	@$(PY) -m glucoseledger status
+	@PYTHONPATH=src $(PY) -m glucoseledger status --db $(DB) --format $(STATUS_FORMAT)

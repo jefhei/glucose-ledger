@@ -75,6 +75,7 @@ __all__ = [
     "connect",
     "main",
     "require_schema",
+    "resolve_path",
     "schema_version",
     "verify_schema",
 ]
@@ -359,6 +360,16 @@ def _resolve_path(path: str | Path | None) -> str | Path:
     if from_env:
         return from_env
     return DEFAULT_DB_PATH
+
+
+def resolve_path(path: str | Path | None = None) -> Path:
+    """The mirror's location as a ``Path``: ``path`` wins, else ``$GLUCOSE_DB``, else default.
+
+    The CLI checks this path before it opens it, so a typo in ``--db`` cannot silently create
+    a new, empty database and then report a clean sync of nothing.
+    """
+    resolved = _resolve_path(path)
+    return resolved if isinstance(resolved, Path) else Path(resolved)
 
 
 def connect(path: str | Path | None = None, *, create_parents: bool = True) -> sqlite3.Connection:
