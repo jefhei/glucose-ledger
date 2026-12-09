@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M3-T6",
+  "current_task": "M4-T1",
   "blocked_on": null,
   "milestones": [
     {
@@ -232,12 +232,12 @@
         {
           "id": "M3-T6",
           "desc": "CLI: sync / status",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M3-T3"
           ],
-          "commit": null
+          "commit": "ccaccad"
         }
       ]
     },
