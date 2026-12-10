@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M4-T1",
+  "current_task": "M4-T2",
   "blocked_on": null,
   "milestones": [
     {
@@ -247,12 +247,12 @@
         {
           "id": "M4-T1",
           "desc": "metrics_daily: mean, TIR/TBR/TAR, CV%, GMI, coverage",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M3-T2"
           ],
-          "commit": null
+          "commit": "b9ce0dc"
         },
         {
           "id": "M4-T2",
