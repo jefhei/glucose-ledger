@@ -40,9 +40,8 @@ from collections.abc import Callable, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfo
 
-from glucoseledger import ingest, store
+from glucoseledger import ingest, metrics, store
 from glucoseledger.config import ConfigError, SecretConfig, load_config
 from glucoseledger.nightscout import NightscoutClient, NightscoutError
 
@@ -57,16 +56,14 @@ __all__ = [
     "status_report",
 ]
 
-#: Local rendering is pinned here. PRD: never the system default zone.
-LOCAL_TZ_NAME = "America/Chicago"
-LOCAL_TZ = ZoneInfo(LOCAL_TZ_NAME)
-
-#: The sensor's nominal cadence, printed with the gap rule so the numbers can be checked.
-EXPECTED_CADENCE_MINUTES = 5
-
-#: A pause longer than this is a gap, not a slow upload. Strictly greater than: a reading
-#: exactly 30 minutes after the previous one is late, not missing.
-GAP_THRESHOLD_MS = 30 * 60 * 1000
+#: Local rendering, the nominal cadence and the gap rule are defined in
+#: :mod:`glucoseledger.metrics` — one definition, so ``status`` and ``metrics_daily`` cannot
+#: drift into counting different days or different holes. Re-exported here because this is
+#: the operator-facing module.
+LOCAL_TZ_NAME = metrics.LOCAL_TZ_NAME
+LOCAL_TZ = metrics.LOCAL_TZ
+EXPECTED_CADENCE_MINUTES = metrics.EXPECTED_CADENCE_MINUTES
+GAP_THRESHOLD_MS = metrics.GAP_THRESHOLD_MS
 
 #: A year of data holds many gaps. The summary carries the count and the longest few; the
 #: cap keeps ``status`` readable without hiding that there are more.

@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics
 
 verify: lint secretcheck test
 
@@ -94,3 +94,11 @@ sync:
 STATUS_FORMAT ?= json
 status:
 	@PYTHONPATH=src $(PY) -m glucoseledger status --db $(DB) --format $(STATUS_FORMAT)
+
+# M4-T1: rebuild metrics_daily from the live series — per local day: n, coverage %, gap
+# count, mean, TIR/TBR/TAR, CV%, GMI. A day under the gate (coverage < 70 % or n < 12) gets
+# `insufficient_data` and no number. Reads no clock, so a rebuild is reproducible.
+# `make metrics METRICS_ARGS=` prints the rows without writing them.
+METRICS_ARGS ?= --write
+metrics:
+	@PYTHONPATH=src $(PY) -m glucoseledger.metrics --db $(DB) $(METRICS_ARGS)

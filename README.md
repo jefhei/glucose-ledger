@@ -114,6 +114,59 @@ than the code is refused instead of downgraded; a model change is a new migratio
 to `MIGRATIONS`, never an edit to the applied one. Nothing in the module reads a clock, the
 environment or the network, so the same code produces the same schema bytes.
 
+## The daily metrics (M4-T1)
+
+`glucoseledger.metrics` fills `metrics_daily`: one row per `America/Chicago` local day, from
+the first reading in the mirror to the last. It reads only `v_live_entries` — the live
+series of `type = 'sgv'` readings — so `imports_raw` cannot reach a number, and meter or
+calibration rows never enter the denominator.
+
+```bash
+make metrics                    # rebuild metrics_daily (writes)
+make metrics METRICS_ARGS=      # print the rows as JSON, write nothing
+make metrics METRICS_ARGS="--format text"   # the same rows for a terminal
+```
+
+Definitions, fixed in the module and in `tests/test_metrics.py`:
+
+| Column | Definition |
+|---|---|
+| `n` | live `sgv` readings in the local day |
+| `coverage_pct` | `100 * n / 288` (a 5-minute day), capped at 100 |
+| `gap_count` | pauses > 30 min in the whole series that **begin** on that day — the day of the last reading before the hole |
+| `mean` | arithmetic mean, mg/dL, one decimal |
+| `tir_pct` / `below_pct` / `above_pct` | percentages of `n`; in range is 70–180 mg/dL inclusive. Each rounded independently, so the three may sum to 99.9–100.1 |
+| `cv_pct` | `100 * sd / mean`, sample standard deviation (`n-1`), so a spreadsheet's `STDEV` agrees |
+| `gmi_pct` | `3.31 + 0.02392 * mean` (GMI, Bergenstal et al. 2018) — a transform of this day's mean, not a lab value |
+
+**The gate.** With `coverage_pct < 70` or `n < 12` (one hour of readings) the row carries
+`insufficient_data = 1`, the `n` and coverage it did have, and NULL in every metric column.
+The schema's CHECK refuses the alternative, so this is not a convention a later caller can
+opt out of.
+
+A day with no readings at all between two live ones still gets a row with `n = 0` — a dark
+day is the most important thing the coverage column can say. Nothing is interpolated,
+forward-filled or zero-filled: the missing readings are simply absent, and their hole shows
+up in `n`, `coverage_pct` and `gap_count`.
+
+Measured this run over the three consecutive fixture days (`--format text`):
+
+```
+metrics_daily — 3 day(s), coverage of 288 readings/day, gaps > 30 min
+2026-11-10  n=288  coverage=100.0%  gaps=0  mean=124.6 mg/dL  TIR=97.9%  below=0.0%  above=2.1%  CV=20.3%  GMI=6.3%
+2026-11-11  n=216  coverage= 75.0%  gaps=2  mean=132.4 mg/dL  TIR=97.2%  below=0.0%  above=2.8%  CV=18.3%  GMI=6.5%
+2026-11-12  n=263  coverage= 91.3%  gaps=0  mean=132.1 mg/dL  TIR=97.3%  below=0.0%  above=2.7%  CV=15.6%  GMI=6.5%
+```
+
+The 11th holds the fixture's 6-hour hole and, because the 12th starts after a warmup, a
+second hole beginning at 23:55; the 12th's 25 missing readings are its own warmup. Both are
+visible in coverage, neither is filled.
+
+Not here yet: the **exclusion set**. M4-T2 decides which readings are warmup, seam, gap or
+compression-suspect and which of those leave the statistics. Until it lands every reading is
+counted — the compression fixture's four readings under 70 are included — and the flags will
+annotate rows rather than delete them.
+
 ## Not a medical device
 
 Descriptive statistics only. No diagnosis, no dosing, no safety alerting. See the
