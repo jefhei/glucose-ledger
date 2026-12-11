@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M4-T2",
+  "current_task": "M4-T3",
   "blocked_on": null,
   "milestones": [
     {
@@ -257,12 +257,12 @@
         {
           "id": "M4-T2",
           "desc": "quality_flags: warmup, seam, gap, compression",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M4-T1"
           ],
-          "commit": null
+          "commit": "1f0f293"
         },
         {
           "id": "M4-T3",
