@@ -86,8 +86,8 @@ make db-init DB=/tmp/x.sqlite   # or set GLUCOSE_DB
 | `entries_raw` | `/api/v1/entries` rows verbatim (`_id`, `sgv`, `date` ms UTC, `dateString`, `type`, `direction`, `device`, `delta`) + `fetched_at` | append-only, `INSERT OR IGNORE` on `_id` |
 | `treatments_raw` | `/api/v1/treatments` rows (`eventType`, `created_at`, `date`, `carbs`, `notes`, `enteredBy`) | append-only, same dedupe |
 | `imports_raw` | Lingo/Clarity CSV rows: `source_file`, `source`, `row_no`, `ts_local`, `tz`, `ts_utc_ms`, `glucose_mgdl` | append-only, keyed `(source_file, row_no)`; **never** unioned into a live metric |
-| `quality_flags` | `entry_id`, `flag` (`warmup`, `gap`, `compression_suspect`, `sensor_change`), `detail` | rebuildable; flags annotate, never delete |
-| `metrics_daily` | per local day: `n`, `coverage_pct`, `gap_count`, mean, TIR/TBR/TAR, CV%, GMI, `insufficient_data`, `code_version` | no number below the gate (below) |
+| `quality_flags` | `entry_id`, `flag` (`warmup`, `gap`, `compression_suspect`, `sensor_change`), `detail` | rebuildable; flags annotate, never delete; warmup and compression-suspect readings leave the statistics |
+| `metrics_daily` | per local day: `n`, `n_excluded`, `coverage_pct`, `gap_count`, mean, TIR/TBR/TAR, CV%, GMI, `insufficient_data`, `code_version` | no number below the gate (below) |
 | `metrics_windows` | the same columns over `window_start` + `window_days` | same gate |
 
 What the DDL itself refuses:
@@ -131,8 +131,9 @@ Definitions, fixed in the module and in `tests/test_metrics.py`:
 
 | Column | Definition |
 |---|---|
-| `n` | live `sgv` readings in the local day |
-| `coverage_pct` | `100 * n / 288` (a 5-minute day), capped at 100 |
+| `n` | live `sgv` readings in the local day whose values enter the statistics — every reading present, less the exclusion set below |
+| `n_excluded` | readings present on the day that the flag rules kept out of `n` (warmup window, compression-suspect episode) |
+| `coverage_pct` | `100 * present / 288` (a 5-minute day) where *present* = `n + n_excluded`, capped at 100. Presence, not analysis: a reading that exists is coverage whatever its value |
 | `gap_count` | pauses > 30 min in the whole series that **begin** on that day — the day of the last reading before the hole |
 | `mean` | arithmetic mean, mg/dL, one decimal |
 | `tir_pct` / `below_pct` / `above_pct` | percentages of `n`; in range is 70–180 mg/dL inclusive. Each rounded independently, so the three may sum to 99.9–100.1 |
@@ -149,23 +150,61 @@ day is the most important thing the coverage column can say. Nothing is interpol
 forward-filled or zero-filled: the missing readings are simply absent, and their hole shows
 up in `n`, `coverage_pct` and `gap_count`.
 
-Measured this run over the three consecutive fixture days (`--format text`):
+Measured this run over the four fixture days with the fixture's `Sensor Start` mirrored
+(`--format text`):
 
 ```
-metrics_daily — 3 day(s), coverage of 288 readings/day, gaps > 30 min
+metrics_daily — 4 day(s), coverage of 288 readings/day, gaps > 30 min
 2026-11-10  n=288  coverage=100.0%  gaps=0  mean=124.6 mg/dL  TIR=97.9%  below=0.0%  above=2.1%  CV=20.3%  GMI=6.3%
 2026-11-11  n=216  coverage= 75.0%  gaps=2  mean=132.4 mg/dL  TIR=97.2%  below=0.0%  above=2.8%  CV=18.3%  GMI=6.5%
 2026-11-12  n=263  coverage= 91.3%  gaps=0  mean=132.1 mg/dL  TIR=97.3%  below=0.0%  above=2.7%  CV=15.6%  GMI=6.5%
+2026-11-13  n=280  coverage=100.0%  gaps=0  excluded=8  mean=125.4 mg/dL  TIR=97.9%  below=0.0%  above=2.1%  CV=20.0%  GMI=6.3%
 ```
 
 The 11th holds the fixture's 6-hour hole and, because the 12th starts after a warmup, a
 second hole beginning at 23:55; the 12th's 25 missing readings are its own warmup. Both are
-visible in coverage, neither is filled.
+visible in coverage, neither is filled. The 13th keeps `coverage=100.0%` while `n=280`:
+eight readings are present and excluded, which is why coverage and `n` are separate columns.
 
-Not here yet: the **exclusion set**. M4-T2 decides which readings are warmup, seam, gap or
-compression-suspect and which of those leave the statistics. Until it lands every reading is
-counted — the compression fixture's four readings under 70 are included — and the flags will
-annotate rows rather than delete them.
+## Quality flags (M4-T2)
+
+`glucoseledger.flags` fills `quality_flags` from the live series and the sensor treatments.
+The rules are stated in the module, pinned in `tests/test_flags.py`, and applied by
+`make metrics` as well — a flagged reading is left out of `n` but never deleted.
+
+```bash
+make flags                    # rebuild quality_flags (writes)
+make flags FLAGS_ARGS=        # print the flags as JSON, write nothing
+make flags FLAGS_ARGS="--format text"   # the same flags for a terminal
+```
+
+| Flag | Rule | Detail | Effect on the statistics |
+|---|---|---|---|
+| `gap` | two consecutive readings > 30 min apart | the window, on the reading **before** the hole | none — the missing readings are already absent |
+| `warmup` | readings inside the 2 h after a `Sensor Start` / `Sensor Change`; the flag sits on the session's first reading | the declared window | readings inside the window are excluded; the boundary reading itself is not |
+| `compression_suspect` | night-time (22:00–06:00 local), a fall ≥ 30 mg/dL inside 20 min, one nadir, recovery to within 10 mg/dL of the pre-dip level inside 30 min, and a stable half hour before it | the episode, `02:45/03:20` | every reading in the episode is excluded |
+| `sensor_change` | a session boundary with readings on both sides | the change instant, on the last reading of the previous session | none — both sides are honest readings of different sensors |
+
+Measured this run over the four fixtures plus the `Sensor Start` treatment (`--format text`):
+
+```
+quality_flags — 12 flag(s) over 8 excluded reading(s)
+gap                 6af41f54cc11c652db000017  2026-11-11T01:55/08:00
+gap                 6af554b4cc11c652db0000d7  2026-11-11T23:55/2026-11-12T02:05
+sensor_change       6af554b4cc11c652db0000d7  2026-11-12T00:00
+warmup              6af5732c74c3056f7f000000  2026-11-12T00:00/02:00
+compression_suspect 6af6ce0cfba70fbaf8000021  2026-11-13T02:45/03:20
+… (8 lines, one per reading in the episode)
+```
+
+The fixture's warmup day has no reading inside its 2 h window — Stelo reports nothing then —
+so its flag marks where the session's data begins and nothing is excluded from that day. The
+warmup artefact that decays over the following hours is **not** invented into an exclusion:
+only the declared window is a rule, the rest would be a guess.
+
+A caution the rules cannot remove: `compression_suspect` is a shape heuristic, not a sensor
+read-out. It flags the pattern; it does not decide that a low "did not happen", and the
+readings stay in the raw layer for anyone who wants to look at them.
 
 ## Not a medical device
 

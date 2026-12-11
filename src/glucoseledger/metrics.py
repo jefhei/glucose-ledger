@@ -14,12 +14,19 @@ Definitions, fixed so two days cannot be computed two ways:
 * **The day** is ``America/Chicago`` local, named explicitly and never the host default
   (PRD §Closed-World Invariants). Every boundary — including the DST changes — comes from
   ``zoneinfo``, not from arithmetic on offsets.
-* **``n``** is the number of readings contributing to the statistics. It is not
+* **``n``** is the number of readings whose *values* enter the statistics. It is not
   ``count(*)`` of the table: meter rows (``mbg``) and calibration rows (``cal``) are not
-  sensor readings and do not belong in a time-in-range denominator.
-* **``coverage_pct``** is ``100 * n / 288``, 288 being a 5-minute day. It is capped at 100:
-  two uploads carrying the same instant under different ``_id``s are still one moment of
-  data, and a coverage above 100 % would be a claim the day cannot support.
+  sensor readings and do not belong in a time-in-range denominator, and readings inside a
+  warmup window or a compression-suspect episode are left out by
+  :mod:`glucoseledger.flags` (M4-T2) — an artefactual low is not a measurement of the day.
+* **``n_excluded``** is the number of readings *present* on the day that the flag rules kept
+  out of ``n``. ``n + n_excluded`` is the day's presence count, which is what coverage is
+  computed from, so a reader can reconcile the two without trusting a comment.
+* **``coverage_pct``** is ``100 * present / 288``, 288 being a 5-minute day. Presence, not
+  analysis: a reading that exists is coverage whatever its value, so a warmup or a
+  compression dip cannot lower the coverage number, and a hole cannot be hidden by one. It
+  is capped at 100: two uploads carrying the same instant under different ``_id``s are still
+  one moment of data, and a coverage above 100 % would be a claim the day cannot support.
 * **``gap_count``** counts pauses longer than :data:`GAP_THRESHOLD_MS` in the *whole* series
   that begin on that local day — the day of the last reading before the hole. A hole is
   measured between the two readings that bracket it; nothing is interpolated, forward-filled
@@ -38,10 +45,14 @@ Definitions, fixed so two days cannot be computed two ways:
   NULL for every metric column. The refusal is also a CHECK constraint in the schema, so a
   later caller cannot decide otherwise.
 
-What is deliberately *not* here yet: the exclusion set. M4-T2 decides which readings are
-warmup, seam, gap or compression-suspect and which of those leave the statistics; until it
-lands, every reading in the day is counted and the compression dip is counted like any other
-low. Flags annotate readings — nothing in this module deletes one.
+What is deliberately *not* here: any judgement. The exclusion set says which readings
+do not enter a statistic; it never says a reading was wrong, never deletes one, and never
+turns a flag into a rating. :mod:`glucoseledger.flags` owns the four rules (warmup, gap,
+compression-suspect, sensor-change) and this module consumes its exclusion set — computed in
+memory from the raw layer on every run, never read back from the flags table, so a stale
+table cannot silently change a number. A gap excludes nothing because the missing readings
+already do not exist; a seam excludes nothing because both sides are honest measurements of
+different sensors.
 
 Days with no readings at all inside the series are still emitted, with ``n = 0`` and
 ``insufficient_data = 1``: a dark day between two live ones is the most important thing the
@@ -65,10 +76,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date as Date
 from datetime import datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
 from glucoseledger import store
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from glucoseledger.flags import FlagSet
 
 __all__ = [
     "DAILY_COLUMNS",
@@ -118,6 +132,7 @@ GMI_SLOPE = 0.02392
 DAILY_COLUMNS = (
     "date_local",
     "n",
+    "n_excluded",
     "coverage_pct",
     "gap_count",
     "mean",
@@ -138,8 +153,9 @@ _INSERT_SQL = (
 
 @dataclass(frozen=True)
 class Reading:
-    """One live sensor reading: epoch ms UTC, mg/dL as delivered."""
+    """One live sensor reading: its ``_id``, epoch ms UTC, mg/dL as delivered."""
 
+    entry_id: str
     date: int
     sgv: int
 
@@ -152,6 +168,7 @@ class DailyMetrics:
     n: int
     coverage_pct: float
     gap_count: int
+    n_excluded: int = 0
     mean: float | None = None
     tir_pct: float | None = None
     below_pct: float | None = None
@@ -165,6 +182,7 @@ class DailyMetrics:
         return {
             "date_local": self.date_local,
             "n": self.n,
+            "n_excluded": self.n_excluded,
             "coverage_pct": self.coverage_pct,
             "gap_count": self.gap_count,
             "mean": self.mean,
@@ -194,10 +212,10 @@ def _readings(conn: sqlite3.Connection) -> list[Reading]:
     does not depend on SQLite's row order.
     """
     rows = conn.execute(
-        "SELECT date, sgv FROM v_live_entries "
+        "SELECT _id, date, sgv FROM v_live_entries "
         "WHERE type = 'sgv' AND sgv IS NOT NULL ORDER BY date, _id"
     )
-    return [Reading(date=int(row[0]), sgv=int(row[1])) for row in rows]
+    return [Reading(str(row[0]), int(row[1]), int(row[2])) for row in rows]
 
 
 def _local_date(ms: int) -> Date:
@@ -216,10 +234,10 @@ def _gap_starts(readings: Sequence[Reading]) -> dict[Date, int]:
     return counts
 
 
-def _bucket(readings: Sequence[Reading]) -> dict[Date, list[int]]:
-    buckets: dict[Date, list[int]] = {}
+def _bucket(readings: Sequence[Reading]) -> dict[Date, list[Reading]]:
+    buckets: dict[Date, list[Reading]] = {}
     for reading in readings:
-        buckets.setdefault(_local_date(reading.date), []).append(reading.sgv)
+        buckets.setdefault(_local_date(reading.date), []).append(reading)
     return buckets
 
 
@@ -227,10 +245,24 @@ def _percent(part: int | float, whole: int | float) -> float:
     return round(100.0 * part / whole, 1)
 
 
-def _metrics_for(day: Date, values: Sequence[int], *, gap_count: int) -> DailyMetrics:
-    """One day's numbers, or the explicit absence of them when the gate says no."""
+def _metrics_for(
+    day: Date,
+    readings: Sequence[Reading],
+    *,
+    gap_count: int,
+    excluded: frozenset[str],
+) -> DailyMetrics:
+    """One day's numbers, or the explicit absence of them when the gate says no.
+
+    ``readings`` is every live reading present on the day; ``excluded`` is the flag rules'
+    exclusion set. Presence drives coverage, the analysed set drives the statistics, and the
+    difference is written down as ``n_excluded`` rather than left for a reader to guess.
+    """
+    present = len(readings)
+    coverage_pct = round(min(100.0, _percent(present, EXPECTED_READINGS_PER_DAY)), 1)
+    values = [reading.sgv for reading in readings if reading.entry_id not in excluded]
     n = len(values)
-    coverage_pct = round(min(100.0, _percent(n, EXPECTED_READINGS_PER_DAY)), 1)
+    n_excluded = present - n
 
     if n < MIN_N or coverage_pct < store.MIN_COVERAGE_PCT:
         return DailyMetrics(
@@ -238,6 +270,7 @@ def _metrics_for(day: Date, values: Sequence[int], *, gap_count: int) -> DailyMe
             n=n,
             coverage_pct=coverage_pct,
             gap_count=gap_count,
+            n_excluded=n_excluded,
             insufficient_data=True,
         )
 
@@ -251,6 +284,7 @@ def _metrics_for(day: Date, values: Sequence[int], *, gap_count: int) -> DailyMe
         n=n,
         coverage_pct=coverage_pct,
         gap_count=gap_count,
+        n_excluded=n_excluded,
         mean=round(mean, 1),
         tir_pct=_percent(in_range, n),
         below_pct=_percent(below, n),
@@ -261,17 +295,27 @@ def _metrics_for(day: Date, values: Sequence[int], *, gap_count: int) -> DailyMe
     )
 
 
-def compute_daily(conn: sqlite3.Connection) -> tuple[DailyMetrics, ...]:
+def compute_daily(
+    conn: sqlite3.Connection, *, flag_set: FlagSet | None = None
+) -> tuple[DailyMetrics, ...]:
     """Every local day from the first reading to the last, in date order.
 
     Reads the mirror and returns rows; writes nothing. An empty series yields no rows — a
     database with no data has no days to describe, which is different from a day that exists
     and is dark.
+
+    ``flag_set`` lets a caller that has already computed the flags hand them in; otherwise the
+    rules are evaluated here, from the raw layer. Either way they are *computed*, never read
+    back from ``quality_flags``: a stale table must not be able to change a number.
     """
+    from glucoseledger import flags as quality  # imported here: flags imports this module
+
     store.require_schema(conn)
     readings = _readings(conn)
     if not readings:
         return ()
+    if flag_set is None:
+        flag_set = quality.compute(conn)
 
     buckets = _bucket(readings)
     gaps = _gap_starts(readings)
@@ -283,7 +327,12 @@ def compute_daily(conn: sqlite3.Connection) -> tuple[DailyMetrics, ...]:
     while True:
         day = first + timedelta(days=offset)
         days.append(
-            _metrics_for(day, buckets.get(day, ()), gap_count=gaps.get(day, 0))
+            _metrics_for(
+                day,
+                buckets.get(day, ()),
+                gap_count=gaps.get(day, 0),
+                excluded=flag_set.excluded,
+            )
         )
         if day >= last:
             break
@@ -315,9 +364,17 @@ def write_daily(conn: sqlite3.Connection, rows: Sequence[DailyMetrics]) -> int:
 
 
 def rebuild_daily(conn: sqlite3.Connection) -> tuple[DailyMetrics, ...]:
-    """Compute the whole series and store it: the pipeline's one metrics step."""
-    rows = compute_daily(conn)
+    """Compute the whole series and store it: the pipeline's one metrics step.
+
+    Also rebuilds ``quality_flags`` from the same flag computation, so the two derived tables
+    are written together and cannot disagree about which readings were left out.
+    """
+    from glucoseledger import flags as quality
+
+    flag_set = quality.compute(conn)
+    rows = compute_daily(conn, flag_set=flag_set)
     write_daily(conn, rows)
+    quality.write(conn, flag_set.flags)
     return rows
 
 
@@ -338,6 +395,8 @@ def render_text(rows: Sequence[DailyMetrics]) -> str:
             f"{row.date_local}  n={row.n:<4d} coverage={row.coverage_pct:5.1f}%  "
             f"gaps={row.gap_count}"
         )
+        if row.n_excluded:
+            header += f"  excluded={row.n_excluded}"
         if row.insufficient_data:
             lines.append(f"{header}  insufficient_data: no metric emitted")
             continue
@@ -368,7 +427,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--write", action="store_true",
-        help="store the rows in metrics_daily (default: compute and print only)",
+        help="store metrics_daily and quality_flags (default: compute and print only)",
     )
     parser.add_argument(
         "--format", choices=("json", "text"), default="json",
@@ -387,7 +446,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise store.SchemaError(f"no database at {target}; run `make db-init`")
         conn = store.connect(target, create_parents=False)
         try:
-            rows = rebuild_daily(conn) if args.write else compute_daily(conn)
+            if args.write:
+                rows = rebuild_daily(conn)
+                flags_written = int(
+                    conn.execute("SELECT count(*) FROM quality_flags").fetchone()[0]
+                )
+            else:
+                rows = compute_daily(conn)
+                flags_written = 0
         finally:
             conn.close()
     except store.SchemaError as exc:
@@ -404,6 +470,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "database": str(target),
             "code_version": store.CODE_VERSION,
             "written": len(rows) if args.write else 0,
+            "flags_written": flags_written,
             "days": [row.as_json() for row in rows],
         }
     )

@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags
 
 verify: lint secretcheck test
 
@@ -102,3 +102,11 @@ status:
 METRICS_ARGS ?= --write
 metrics:
 	@PYTHONPATH=src $(PY) -m glucoseledger.metrics --db $(DB) $(METRICS_ARGS)
+
+# M4-T2: rebuild quality_flags from the live series and the sensor treatments — warmup window,
+# sensor-change seam, gaps > 30 min, night-time compression-suspect episodes. The same rules
+# run inside `make metrics`, which leaves warmup and compression readings out of the numbers
+# while keeping every row in the raw tables. `make flags FLAGS_ARGS=` previews as JSON/text.
+FLAGS_ARGS ?= --write
+flags:
+	@PYTHONPATH=src $(PY) -m glucoseledger.flags --db $(DB) $(FLAGS_ARGS)

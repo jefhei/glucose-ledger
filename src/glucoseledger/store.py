@@ -29,6 +29,9 @@ What the DDL enforces:
   metric column is non-NULL; they refuse a row with ``insufficient_data = 1`` that carries
   a number. The ``min_n`` half of the gate depends on the metric definition and lives in
   M4 — the schema enforces the coverage half and the "no number when flagged" half.
+  ``metrics_daily.n_excluded`` (migration v2, M4-T2) records how many *present* readings the
+  flag rules kept out of ``n``, so ``coverage_pct`` (a presence measure) and ``n`` (an
+  analysed count) can be reconciled by a reader instead of being taken on trust.
 * **UTC, epoch milliseconds, no local-time sort key.** Raw timestamps are integer ms UTC;
   the Nightscout ``dateString`` is kept verbatim as display text and is never a sort key.
   Derived tables key on an explicit ``America/Chicago`` local date (``YYYY-MM-DD``), which
@@ -345,6 +348,19 @@ MIGRATION_SQL_V1: tuple[str, ...] = (
 
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(version=1, name="initial mirror schema", statements=MIGRATION_SQL_V1),
+    # v2 (M4-T2): the exclusion set became real. ``n`` counts the readings whose values enter
+    # the statistics and ``n_excluded`` the ones a warmup window or a compression episode kept
+    # out, so a reader can reconcile ``n`` against ``coverage_pct`` (which stays a presence
+    # measure). ALTER ... ADD COLUMN cannot carry a NOT NULL without a default; the default 0
+    # is the honest value for every row written before the flag rules existed.
+    Migration(
+        version=2,
+        name="metrics_daily: record excluded readings",
+        statements=(
+            "ALTER TABLE metrics_daily ADD COLUMN n_excluded INTEGER NOT NULL DEFAULT 0 "
+            "CHECK (n_excluded >= 0)",
+        ),
+    ),
 )
 
 LATEST_VERSION = MIGRATIONS[-1].version

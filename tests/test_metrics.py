@@ -13,6 +13,8 @@ What is pinned:
   number — and the schema agrees, so the row is not merely a convention;
 * ``imports_raw`` never contributes: a full CSV day over a live hole leaves the hole intact;
 * meter and calibration rows do not enter the time-in-range denominator;
+* the compression dip leaves the statistics as one flagged episode, and its readings stay in
+  the raw table (a flag annotates; nothing deletes);
 * a dark day between two live ones still gets a row, with n = 0;
 * a rebuild is idempotent and the JSON is byte-identical across runs (no clock, no dict
   order).
@@ -131,18 +133,22 @@ def test_warmup_day_is_measured_on_what_arrived(conn):
     assert row.tir_pct == 97.3
 
 
-def test_compression_day_keeps_its_low_readings(conn):
+def test_compression_day_excludes_the_dip_and_keeps_its_low_readings(conn):
     load(conn, COMPRESSION)
-    (row,) = metrics.compute_daily(conn)
+    (row,) = metrics.rebuild_daily(conn)
 
-    # Exclusions are M4-T2's job; until then the artefactual dip is counted like any other low,
-    # and the readings themselves are still in the table (flags annotate, they never delete).
-    assert row.n == 288
-    assert row.below_pct == 1.4
+    # M4-T2's exclusion set leaves the artefactual episode out of the statistics...
+    assert row.n == 280
+    assert row.n_excluded == 8
+    assert row.below_pct == 0.0
+    # ...while coverage stays a presence measure, and every low is still in the table.
     assert row.coverage_pct == 100.0
     assert conn.execute(
         "SELECT count(*) FROM entries_raw WHERE sgv < 70"
     ).fetchone()[0] == 4
+    assert conn.execute(
+        "SELECT count(*) FROM quality_flags WHERE flag = 'compression_suspect'"
+    ).fetchone()[0] == 8
 
 
 def test_meter_and_calibration_rows_do_not_enter_the_denominator(conn):

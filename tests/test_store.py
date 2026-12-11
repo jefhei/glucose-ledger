@@ -186,7 +186,7 @@ def insert_window(conn: sqlite3.Connection, **overrides) -> None:
 def test_a_fresh_database_applies_exactly_the_known_migrations(tmp_path):
     connection = store.connect(tmp_path / "fresh.sqlite")
     try:
-        assert store.apply_migrations(connection) == (1,)
+        assert store.apply_migrations(connection) == (1, 2)
         assert store.schema_version(connection) == store.MIGRATIONS[-1].version
 
         info = store.verify_schema(connection)
@@ -197,8 +197,49 @@ def test_a_fresh_database_applies_exactly_the_known_migrations(tmp_path):
         for table in store.RAW_TABLES:
             assert f"{table}_no_update" in info["triggers"]
             assert f"{table}_no_delete" in info["triggers"]
-        assert info["migrations"] == [{"version": 1, "name": "initial mirror schema"}]
+        assert info["migrations"] == [
+            {"version": 1, "name": "initial mirror schema"},
+            {"version": 2, "name": "metrics_daily: record excluded readings"},
+        ]
         store.require_schema(connection)
+    finally:
+        connection.close()
+
+
+def test_a_v1_database_upgrades_and_keeps_its_metric_rows(tmp_path):
+    """M4-T2's column is additive: an existing mirror is migrated, never rebuilt or dropped."""
+    path = tmp_path / "v1.sqlite"
+    raw = sqlite3.connect(path, isolation_level=None)
+    try:
+        for statement in store.MIGRATION_SQL_V1:
+            raw.execute(statement)
+        raw.execute(
+            "INSERT INTO schema_migrations (version, name) VALUES (1, 'initial mirror schema')"
+        )
+        raw.execute("PRAGMA user_version = 1")
+        raw.execute(
+            "INSERT INTO metrics_daily (date_local, n, coverage_pct, gap_count, mean, "
+            "tir_pct, below_pct, above_pct, cv_pct, gmi_pct, insufficient_data, code_version) "
+            "VALUES ('2026-11-10', 288, 100.0, 0, 124.6, 97.9, 0.0, 2.1, 20.3, 6.3, 0, ?)",
+            (store.CODE_VERSION,),
+        )
+    finally:
+        raw.close()
+
+    connection = store.connect(path, create_parents=False)
+    try:
+        assert store.apply_migrations(connection) == (2,)
+        row = connection.execute(
+            "SELECT date_local, n, n_excluded, mean FROM metrics_daily"
+        ).fetchone()
+        assert tuple(row) == ("2026-11-10", 288, 0, 124.6)
+        # The new column is a count, not a licence: it cannot go negative.
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute(
+                "INSERT INTO metrics_daily (date_local, n, n_excluded, coverage_pct, "
+                "gap_count, insufficient_data, code_version) "
+                "VALUES ('2026-11-11', 0, -1, 0.0, 0, 1, 'x')"
+            )
     finally:
         connection.close()
 
@@ -614,7 +655,7 @@ def test_cli_init_is_idempotent_and_info_reports_counts(tmp_path, capsys):
 
     assert store.main(["init", "--db", str(path)]) == 0
     first = json.loads(capsys.readouterr().out)
-    assert first["applied_versions"] == [1]
+    assert first["applied_versions"] == [1, 2]
     assert first["schema"]["ok"] is True
     assert first["row_counts"]["entries_raw"] == 0
 
@@ -624,7 +665,7 @@ def test_cli_init_is_idempotent_and_info_reports_counts(tmp_path, capsys):
     assert store.main(["info", "--db", str(path)]) == 0
     info = json.loads(capsys.readouterr().out)
     assert info["action"] == "info"
-    assert info["schema"]["schema_version"] == 1
+    assert info["schema"]["schema_version"] == store.LATEST_VERSION
     assert "applied_versions" not in info
 
 
@@ -647,5 +688,5 @@ def test_the_module_entry_point_actually_runs(tmp_path):
     )
     assert completed.returncode == 0, completed.stderr
     payload = json.loads(completed.stdout)
-    assert payload["applied_versions"] == [1]
-    assert payload["schema"]["schema_version"] == 1
+    assert payload["applied_versions"] == [1, 2]
+    assert payload["schema"]["schema_version"] == store.LATEST_VERSION
