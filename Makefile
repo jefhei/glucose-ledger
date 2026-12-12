@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags gate
 
 verify: lint secretcheck test
 
@@ -110,3 +110,11 @@ metrics:
 FLAGS_ARGS ?= --write
 flags:
 	@PYTHONPATH=src $(PY) -m glucoseledger.flags --db $(DB) $(FLAGS_ARGS)
+
+# M4-T3: ask the data gate about one day or window without touching the mirror. Exit 0 = a
+# metric may be emitted, 1 = insufficient_data (no number), 2 = the request violates the
+# PRD floor or its own inputs. The gate checks both halves: coverage < 70 % and n < 12.
+N ?= 288
+COVERAGE ?= 100.0
+gate:
+	@PYTHONPATH=src $(PY) -m glucoseledger.gate --n $(N) --coverage $(COVERAGE)

@@ -99,8 +99,11 @@ What the DDL itself refuses:
 - **A glucose value that is not a positive integer** (`sgv = 0`, negative, or text) — a
   zero-fill or a forward-fill cannot be stored even by hand.
 - **A metric below the data threshold** — `insufficient_data = 0` requires
-  `coverage_pct >= 70`, `n >= 1` and every metric column non-NULL; `insufficient_data = 1`
-  requires every metric column NULL. `min_n` is a metric-layer constant and lands in M4.
+  `coverage_pct >= 70`, `n >= 12` and every metric column non-NULL; `insufficient_data = 1`
+  requires every metric column NULL. Both halves of the gate are DDL since migration v3; a
+  table rebuild it could not avoid (SQLite has no `ALTER ... CHECK`) copies every row it can
+  still represent and rewrites a legacy row that claimed a number on too few readings into
+  the refusal row the gate writes.
 - **Imports that look live** — `imports_raw.source` is constrained to the exporters, it has
   no foreign key into `entries_raw`, and `v_live_entries` (the metrics read path) selects
   from `entries_raw` alone; a test asserts no view mentions `imports_raw`.
@@ -140,10 +143,33 @@ Definitions, fixed in the module and in `tests/test_metrics.py`:
 | `cv_pct` | `100 * sd / mean`, sample standard deviation (`n-1`), so a spreadsheet's `STDEV` agrees |
 | `gmi_pct` | `3.31 + 0.02392 * mean` (GMI, Bergenstal et al. 2018) — a transform of this day's mean, not a lab value |
 
-**The gate.** With `coverage_pct < 70` or `n < 12` (one hour of readings) the row carries
-`insufficient_data = 1`, the `n` and coverage it did have, and NULL in every metric column.
-The schema's CHECK refuses the alternative, so this is not a convention a later caller can
-opt out of.
+**The gate.** `glucoseledger.gate` (M4-T3) is the one function that answers whether a number
+may be emitted, and it checks both halves: `coverage_pct < 70` (presence) or `n < 12` (one
+hour of readings that survived the flag rules). The row then carries `insufficient_data = 1`,
+the `n` and coverage it did have, NULL in every metric column, and the failed half named in
+the output as `coverage_below_min` / `n_below_min`. The schema's CHECK refuses the
+alternative, so this is not a convention a later caller can opt out of, and `evaluate()`
+raises rather than accept a threshold below the PRD floor — the gate may be tightened, never
+relaxed.
+
+```bash
+make gate N=144 COVERAGE=50.0    # the decision as JSON; a refusal fails the make target
+python -m glucoseledger.gate --n 144 --coverage 50.0
+                                 # exit 0 = a metric may be emitted, 1 = insufficient_data,
+                                 # 2 = bad input or a threshold under the PRD floor
+make metrics METRICS_ARGS="--format text"   # the same decision inside the rows
+```
+
+Measured this run on a mirror holding only the first half of the clean-day fixture:
+
+```
+metrics_daily — 1 day(s), coverage of 288 readings/day, gaps > 30 min
+2026-11-10  n=144  coverage= 50.0%  gaps=0  insufficient_data: no metric emitted (coverage 50.0% < 70.0%)
+```
+
+Coverage and `n` fail independently. A day of 288 readings that all arrived inside a warmup
+window is 100 % coverage with nothing analysable, and the gate refuses it on `n` alone —
+`tests/test_gate.py` builds exactly that day.
 
 A day with no readings at all between two live ones still gets a row with `n = 0` — a dark
 day is the most important thing the coverage column can say. Nothing is interpolated,

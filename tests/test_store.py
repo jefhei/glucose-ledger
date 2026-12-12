@@ -186,7 +186,7 @@ def insert_window(conn: sqlite3.Connection, **overrides) -> None:
 def test_a_fresh_database_applies_exactly_the_known_migrations(tmp_path):
     connection = store.connect(tmp_path / "fresh.sqlite")
     try:
-        assert store.apply_migrations(connection) == (1, 2)
+        assert store.apply_migrations(connection) == (1, 2, 3)
         assert store.schema_version(connection) == store.MIGRATIONS[-1].version
 
         info = store.verify_schema(connection)
@@ -200,6 +200,7 @@ def test_a_fresh_database_applies_exactly_the_known_migrations(tmp_path):
         assert info["migrations"] == [
             {"version": 1, "name": "initial mirror schema"},
             {"version": 2, "name": "metrics_daily: record excluded readings"},
+            {"version": 3, "name": "metrics: the min_n half of the data gate"},
         ]
         store.require_schema(connection)
     finally:
@@ -207,7 +208,7 @@ def test_a_fresh_database_applies_exactly_the_known_migrations(tmp_path):
 
 
 def test_a_v1_database_upgrades_and_keeps_its_metric_rows(tmp_path):
-    """M4-T2's column is additive: an existing mirror is migrated, never rebuilt or dropped."""
+    """M4-T2's column is additive; M4-T3's gate rebuild copies the row it still supports."""
     path = tmp_path / "v1.sqlite"
     raw = sqlite3.connect(path, isolation_level=None)
     try:
@@ -228,7 +229,7 @@ def test_a_v1_database_upgrades_and_keeps_its_metric_rows(tmp_path):
 
     connection = store.connect(path, create_parents=False)
     try:
-        assert store.apply_migrations(connection) == (2,)
+        assert store.apply_migrations(connection) == (2, 3)
         row = connection.execute(
             "SELECT date_local, n, n_excluded, mean FROM metrics_daily"
         ).fetchone()
@@ -240,6 +241,55 @@ def test_a_v1_database_upgrades_and_keeps_its_metric_rows(tmp_path):
                 "gap_count, insufficient_data, code_version) "
                 "VALUES ('2026-11-11', 0, -1, 0.0, 0, 1, 'x')"
             )
+    finally:
+        connection.close()
+
+
+def test_a_v2_row_that_cannot_support_a_number_becomes_the_gate_s_refusal(tmp_path):
+    """The one shape v2 allowed and v3 forbids: coverage fine, but too few readings.
+
+    A derived table is rebuilt, never trusted, so the migration cannot fail on a legacy row
+    and cannot keep a claim the gate forbids. Date, ``n`` and coverage survive; the numbers
+    are dropped and ``insufficient_data`` is set.
+    """
+    path = tmp_path / "v2.sqlite"
+    raw = sqlite3.connect(path, isolation_level=None)
+    try:
+        for statement in store.MIGRATION_SQL_V1:
+            raw.execute(statement)
+        raw.execute(
+            "INSERT INTO schema_migrations (version, name) VALUES (1, 'initial mirror schema')"
+        )
+        raw.execute(
+            "ALTER TABLE metrics_daily ADD COLUMN n_excluded INTEGER NOT NULL DEFAULT 0 "
+            "CHECK (n_excluded >= 0)"
+        )
+        raw.execute(
+            "INSERT INTO schema_migrations (version, name) "
+            "VALUES (2, 'metrics_daily: record excluded readings')"
+        )
+        raw.execute("PRAGMA user_version = 2")
+        raw.execute(
+            "INSERT INTO metrics_daily (date_local, n, n_excluded, coverage_pct, gap_count, "
+            "mean, tir_pct, below_pct, above_pct, cv_pct, gmi_pct, insufficient_data, "
+            "code_version) VALUES ('2026-11-10', 5, 283, 85.0, 1, 124.6, 100.0, 0.0, 0.0, "
+            "20.3, 6.3, 0, ?)",
+            (store.CODE_VERSION,),
+        )
+    finally:
+        raw.close()
+
+    connection = store.connect(path, create_parents=False)
+    try:
+        assert store.apply_migrations(connection) == (3,)
+        stored = connection.execute(
+            "SELECT n, n_excluded, coverage_pct, gap_count, mean, tir_pct, insufficient_data "
+            "FROM metrics_daily"
+        ).fetchone()
+        assert tuple(stored) == (5, 283, 85.0, 1, None, None, 1)
+        # And the rebuilt table is now the strict one.
+        with pytest.raises(sqlite3.IntegrityError):
+            insert_daily(connection, n=store.MIN_N - 1, coverage_pct=85.0)
     finally:
         connection.close()
 
@@ -509,6 +559,21 @@ def test_metrics_daily_refuses_an_empty_day_that_claims_a_metric(conn):
         insert_daily(conn, n=0)
 
 
+def test_metrics_daily_refuses_a_number_with_too_few_readings(conn):
+    """The min_n half is DDL since v3 — not just a constant the metrics module happens to use."""
+    with pytest.raises(sqlite3.IntegrityError):
+        insert_daily(conn, n=store.MIN_N - 1, coverage_pct=100.0)
+    insert_daily(conn, n=store.MIN_N, coverage_pct=store.MIN_COVERAGE_PCT)
+    stored = conn.execute("SELECT n, coverage_pct, insufficient_data FROM metrics_daily").fetchone()
+    assert tuple(stored) == (store.MIN_N, 70.0, 0)
+
+
+def test_metrics_windows_refuses_a_number_with_too_few_readings(conn):
+    with pytest.raises(sqlite3.IntegrityError):
+        insert_window(conn, n=store.MIN_N - 1)  # the window fixture carries a full metric row
+    insert_window(conn, window_start="2026-11-17", n=store.MIN_N)
+
+
 def test_metrics_windows_enforces_the_same_gate(conn):
     insert_window(conn)
     with pytest.raises(sqlite3.IntegrityError):
@@ -640,6 +705,10 @@ def test_the_ddl_literals_match_the_module_constants():
     for table in store.RAW_TABLES + store.DERIVED_TABLES:
         assert f"CREATE TABLE {table}" in ddl
 
+    # v3 restates the gate with both halves; the numbers come from the same constants.
+    v3 = "\n".join(store.MIGRATION_SQL_V3)
+    assert v3.count(f"coverage_pct >= {store.MIN_COVERAGE_PCT} AND n >= {store.MIN_N}") == 2
+
 
 def test_the_store_module_never_reads_a_clock_or_a_random_source():
     source = (REPO_ROOT / "src" / "glucoseledger" / "store.py").read_text(encoding="utf-8")
@@ -655,7 +724,7 @@ def test_cli_init_is_idempotent_and_info_reports_counts(tmp_path, capsys):
 
     assert store.main(["init", "--db", str(path)]) == 0
     first = json.loads(capsys.readouterr().out)
-    assert first["applied_versions"] == [1, 2]
+    assert first["applied_versions"] == [1, 2, 3]
     assert first["schema"]["ok"] is True
     assert first["row_counts"]["entries_raw"] == 0
 
@@ -688,5 +757,5 @@ def test_the_module_entry_point_actually_runs(tmp_path):
     )
     assert completed.returncode == 0, completed.stderr
     payload = json.loads(completed.stdout)
-    assert payload["applied_versions"] == [1, 2]
+    assert payload["applied_versions"] == [1, 2, 3]
     assert payload["schema"]["schema_version"] == store.LATEST_VERSION

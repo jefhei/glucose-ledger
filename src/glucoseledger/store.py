@@ -25,10 +25,13 @@ What the DDL enforces:
   read path for the live series and selects from ``entries_raw`` alone. ``source`` must say
   which exporter the rows came from, so a CSV row can never be tagged as live.
 * **No metric below the data threshold.** ``metrics_daily`` and ``metrics_windows`` refuse a
-  row with ``insufficient_data = 0`` unless ``coverage_pct >= 70``, ``n >= 1`` and every
+  row with ``insufficient_data = 0`` unless ``coverage_pct >= 70``, ``n >= 12`` and every
   metric column is non-NULL; they refuse a row with ``insufficient_data = 1`` that carries
-  a number. The ``min_n`` half of the gate depends on the metric definition and lives in
-  M4 — the schema enforces the coverage half and the "no number when flagged" half.
+  a number. Both halves of the gate are DDL since migration v3 (M4-T3): before it the schema
+  enforced the coverage half and the "no number when flagged" half only, and ``min_n`` was a
+  module constant a hand-written ``sqlite3`` row could ignore. Breaking a derived table's
+  definition means rebuilding it, so v3 copies every row it can still represent and rewrites
+  a row that claimed a number it could not support into the refusal row the gate writes.
   ``metrics_daily.n_excluded`` (migration v2, M4-T2) records how many *present* readings the
   flag rules kept out of ``n``, so ``coverage_pct`` (a presence measure) and ``n`` (an
   analysed count) can be reconciled by a reader instead of being taken on trust.
@@ -37,7 +40,7 @@ What the DDL enforces:
   Derived tables key on an explicit ``America/Chicago`` local date (``YYYY-MM-DD``), which
   is the only place a local date exists.
 
-What it deliberately does not enforce: ``min_n`` (a metric-layer constant), the referential
+What it deliberately does not enforce: the referential
 integrity of ``quality_flags.entry_id`` (a ``gap`` flag attaches to the last reading before
 the hole, and a rebuild must be able to insert flags without the raw row changing), and any
 arithmetic relationship between TIR/TBR/TAR (the exclusions in M4-T2 decide the denominator;
@@ -68,7 +71,9 @@ __all__ = [
     "ENV_OVERRIDE",
     "FLAGS",
     "MIN_COVERAGE_PCT",
+    "MIN_N",
     "MIGRATION_SQL_V1",
+    "MIGRATION_SQL_V3",
     "MIGRATIONS",
     "RAW_TABLES",
     "TABLES",
@@ -98,6 +103,11 @@ ENV_OVERRIDE = "GLUCOSE_DB"
 
 #: PRD F6/F7 min-data gate: below this coverage no metric is emitted.
 MIN_COVERAGE_PCT = 70.0
+
+#: The other half of the same gate (M4-T3): fewer readings than this in the analysed set and
+#: no metric is emitted, whatever the coverage. Kept here because the DDL formats it into the
+#: CHECK; :mod:`glucoseledger.gate` imports it as its floor and refuses to be called lower.
+MIN_N = 12
 
 #: The flag vocabulary of PRD F8, in the order the report prints them.
 FLAGS = ("warmup", "gap", "compression_suspect", "sensor_change")
@@ -346,6 +356,140 @@ MIGRATION_SQL_V1: tuple[str, ...] = (
     ),
 )
 
+# --- v3 (M4-T3): the ``min_n`` half of the data gate becomes DDL ----------------------
+#
+# A CHECK constraint cannot be altered in place, so both metric tables are rebuilt: create the
+# tightened shape, copy every row, drop the old table, rename. Both are derived and
+# rebuildable, and the raw layer is never touched — the append-only tables, their triggers
+# and the live view are all outside this migration.
+#
+# One row shape the v1 CHECK permitted is no longer representable: ``insufficient_data = 0``
+# with a number while ``n`` is under ``MIN_N`` (the v1 check only bounded ``n >= 1``). Such a
+# row is rewritten into exactly the row the gate writes for that day — same local date, same
+# ``n``, same ``coverage_pct``, the metric columns NULL, ``insufficient_data = 1`` — so the
+# migration cannot fail on legacy data and cannot preserve a claim the gate forbids.
+_GATE_CHECK_V3 = f"""
+        CHECK (
+            (insufficient_data = 1
+                AND mean IS NULL AND tir_pct IS NULL AND below_pct IS NULL
+                AND above_pct IS NULL AND cv_pct IS NULL AND gmi_pct IS NULL)
+            OR
+            (insufficient_data = 0
+                AND coverage_pct >= {MIN_COVERAGE_PCT} AND n >= {MIN_N}
+                AND mean IS NOT NULL AND tir_pct IS NOT NULL AND below_pct IS NOT NULL
+                AND above_pct IS NOT NULL AND cv_pct IS NOT NULL AND gmi_pct IS NOT NULL)
+        )
+"""
+
+#: ``TRUE`` for a stored row the tightened gate cannot carry as a number.
+_V3_UNSUPPORTED = (
+    f"insufficient_data = 0 AND (coverage_pct < {MIN_COVERAGE_PCT} OR n < {MIN_N})"
+)
+
+MIGRATION_SQL_V3: tuple[str, ...] = (
+    f"""
+    CREATE TABLE metrics_daily_v3 (
+        date_local        TEXT    NOT NULL PRIMARY KEY,
+        n                 INTEGER NOT NULL,
+        n_excluded        INTEGER NOT NULL DEFAULT 0,
+        coverage_pct      REAL    NOT NULL,
+        gap_count         INTEGER NOT NULL DEFAULT 0,
+        mean              REAL,
+        tir_pct           REAL,
+        below_pct         REAL,
+        above_pct         REAL,
+        cv_pct            REAL,
+        gmi_pct           REAL,
+        insufficient_data INTEGER NOT NULL,
+        code_version      TEXT    NOT NULL,
+        CHECK (date_local GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+        CHECK (n >= 0),
+        CHECK (n_excluded >= 0),
+        CHECK (coverage_pct BETWEEN 0 AND 100),
+        CHECK (gap_count >= 0),
+        CHECK (insufficient_data IN (0, 1)),
+        CHECK (code_version <> ''),
+        CHECK (mean IS NULL OR mean > 0),
+        CHECK (tir_pct   IS NULL OR tir_pct   BETWEEN 0 AND 100),
+        CHECK (below_pct IS NULL OR below_pct BETWEEN 0 AND 100),
+        CHECK (above_pct IS NULL OR above_pct BETWEEN 0 AND 100),
+        CHECK (cv_pct    IS NULL OR cv_pct >= 0),
+        CHECK (gmi_pct   IS NULL OR gmi_pct BETWEEN 0 AND 100),
+    {_GATE_CHECK_V3}
+    )
+    """,
+    f"""
+    INSERT INTO metrics_daily_v3 (
+        date_local, n, n_excluded, coverage_pct, gap_count, mean, tir_pct, below_pct,
+        above_pct, cv_pct, gmi_pct, insufficient_data, code_version
+    )
+    SELECT
+        date_local, n, n_excluded, coverage_pct, gap_count,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE mean END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE tir_pct END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE below_pct END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE above_pct END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE cv_pct END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE gmi_pct END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN 1 ELSE insufficient_data END,
+        code_version
+    FROM metrics_daily
+    """,
+    "DROP TABLE metrics_daily",
+    "ALTER TABLE metrics_daily_v3 RENAME TO metrics_daily",
+    f"""
+    CREATE TABLE metrics_windows_v3 (
+        window_start      TEXT    NOT NULL,
+        window_days       INTEGER NOT NULL,
+        n                 INTEGER NOT NULL,
+        coverage_pct      REAL    NOT NULL,
+        gap_count         INTEGER NOT NULL DEFAULT 0,
+        mean              REAL,
+        tir_pct           REAL,
+        below_pct         REAL,
+        above_pct         REAL,
+        cv_pct            REAL,
+        gmi_pct           REAL,
+        insufficient_data INTEGER NOT NULL,
+        code_version      TEXT    NOT NULL,
+        PRIMARY KEY (window_start, window_days),
+        CHECK (window_start GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+        CHECK (window_days >= 1),
+        CHECK (n >= 0),
+        CHECK (coverage_pct BETWEEN 0 AND 100),
+        CHECK (gap_count >= 0),
+        CHECK (insufficient_data IN (0, 1)),
+        CHECK (code_version <> ''),
+        CHECK (mean IS NULL OR mean > 0),
+        CHECK (tir_pct   IS NULL OR tir_pct   BETWEEN 0 AND 100),
+        CHECK (below_pct IS NULL OR below_pct BETWEEN 0 AND 100),
+        CHECK (above_pct IS NULL OR above_pct BETWEEN 0 AND 100),
+        CHECK (cv_pct    IS NULL OR cv_pct >= 0),
+        CHECK (gmi_pct   IS NULL OR gmi_pct BETWEEN 0 AND 100),
+    {_GATE_CHECK_V3}
+    )
+    """,
+    f"""
+    INSERT INTO metrics_windows_v3 (
+        window_start, window_days, n, coverage_pct, gap_count, mean, tir_pct, below_pct,
+        above_pct, cv_pct, gmi_pct, insufficient_data, code_version
+    )
+    SELECT
+        window_start, window_days, n, coverage_pct, gap_count,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE mean END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE tir_pct END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE below_pct END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE above_pct END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE cv_pct END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN NULL ELSE gmi_pct END,
+        CASE WHEN {_V3_UNSUPPORTED} THEN 1 ELSE insufficient_data END,
+        code_version
+    FROM metrics_windows
+    """,
+    "DROP TABLE metrics_windows",
+    "ALTER TABLE metrics_windows_v3 RENAME TO metrics_windows",
+)
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(version=1, name="initial mirror schema", statements=MIGRATION_SQL_V1),
     # v2 (M4-T2): the exclusion set became real. ``n`` counts the readings whose values enter
@@ -360,6 +504,14 @@ MIGRATIONS: tuple[Migration, ...] = (
             "ALTER TABLE metrics_daily ADD COLUMN n_excluded INTEGER NOT NULL DEFAULT 0 "
             "CHECK (n_excluded >= 0)",
         ),
+    ),
+    # v3 (M4-T3): both halves of the data gate are DDL. The tables are rebuilt because a
+    # CHECK cannot be altered in place; see the block above for the row rewrite and why it
+    # cannot fail on legacy data.
+    Migration(
+        version=3,
+        name="metrics: the min_n half of the data gate",
+        statements=MIGRATION_SQL_V3,
     ),
 )
 

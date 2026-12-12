@@ -42,8 +42,10 @@ Definitions, fixed so two days cannot be computed two ways:
   descriptive statistic, not a lab measurement and not an estimate of an A1c.
 * **The data gate.** Below ``coverage_pct < 70`` or ``n < :data:`MIN_N``` no metric is
   emitted at all: the row carries ``insufficient_data = 1``, ``n`` and ``coverage_pct``, and
-  NULL for every metric column. The refusal is also a CHECK constraint in the schema, so a
-  later caller cannot decide otherwise.
+  NULL for every metric column. The decision — including *which* half failed, reported as
+  ``coverage_below_min`` / ``n_below_min`` — comes from :mod:`glucoseledger.gate` (M4-T3),
+  the one function that may answer it, and the refusal is also a CHECK constraint in the
+  schema (migration v3), so a later caller cannot decide otherwise.
 
 What is deliberately *not* here: any judgement. The exclusion set says which readings
 do not enter a statistic; it never says a reading was wrong, never deletes one, and never
@@ -79,7 +81,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
-from glucoseledger import store
+from glucoseledger import gate, store
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from glucoseledger.flags import FlagSet
@@ -116,9 +118,10 @@ EXPECTED_READINGS_PER_DAY = 24 * 60 // EXPECTED_CADENCE_MINUTES  # 288
 GAP_THRESHOLD_MS = 30 * 60 * 1000
 
 #: The ``min_n`` half of the data gate: one hour of readings at a 5-minute cadence. Below it
-#: a mean and a CV describe a handful of minutes wearing a day's date, and the schema
-#: refuses the row that would claim otherwise.
-MIN_N = 12
+#: a mean and a CV describe a handful of minutes wearing a day's date, and the schema refuses
+#: the row that would claim otherwise. Defined in :mod:`glucoseledger.store` (the DDL formats
+#: it) and re-exported here for the callers that already read it from this module.
+MIN_N = gate.MIN_N
 
 #: mg/dL thresholds of PRD F6. In range is inclusive on both ends.
 RANGE_LOW = 70
@@ -178,6 +181,16 @@ class DailyMetrics:
     insufficient_data: bool = False
     code_version: str = store.CODE_VERSION
 
+    @property
+    def gate_decision(self) -> gate.GateDecision:
+        """The M4-T3 decision behind ``insufficient_data``, from this row's own counts.
+
+        Recomputed rather than stored: the gate is a pure function of ``(n, coverage_pct)``,
+        so the row cannot carry a stale reason, and the thresholds are recorded next to the
+        observation in the JSON instead of being left to a comment.
+        """
+        return gate.evaluate(n=self.n, coverage_pct=self.coverage_pct)
+
     def as_json(self) -> dict[str, Any]:
         return {
             "date_local": self.date_local,
@@ -192,6 +205,7 @@ class DailyMetrics:
             "cv_pct": self.cv_pct,
             "gmi_pct": self.gmi_pct,
             "insufficient_data": self.insufficient_data,
+            "insufficient_reasons": list(self.gate_decision.reasons),
             "code_version": self.code_version,
         }
 
@@ -264,7 +278,7 @@ def _metrics_for(
     n = len(values)
     n_excluded = present - n
 
-    if n < MIN_N or coverage_pct < store.MIN_COVERAGE_PCT:
+    if gate.evaluate(n=n, coverage_pct=coverage_pct).insufficient_data:
         return DailyMetrics(
             date_local=day.isoformat(),
             n=n,
@@ -398,7 +412,9 @@ def render_text(rows: Sequence[DailyMetrics]) -> str:
         if row.n_excluded:
             header += f"  excluded={row.n_excluded}"
         if row.insufficient_data:
-            lines.append(f"{header}  insufficient_data: no metric emitted")
+            reasons = row.gate_decision.explain()
+            suffix = f" ({reasons})" if reasons else ""
+            lines.append(f"{header}  insufficient_data: no metric emitted{suffix}")
             continue
         lines.append(
             f"{header}  mean={row.mean:.1f} mg/dL  TIR={row.tir_pct:.1f}%  "
