@@ -1,0 +1,160 @@
+{
+  "code_version": "0.1.0",
+  "days": [
+    {
+      "above_pct": 2.1,
+      "below_pct": 0.0,
+      "code_version": "0.1.0",
+      "coverage_pct": 100.0,
+      "cv_pct": 20.3,
+      "date_local": "2026-11-10",
+      "gap_count": 0,
+      "gmi_pct": 6.3,
+      "insufficient_data": false,
+      "insufficient_reasons": [],
+      "mean": 124.6,
+      "n": 288,
+      "n_excluded": 0,
+      "tir_pct": 97.9
+    },
+    {
+      "above_pct": 2.8,
+      "below_pct": 0.0,
+      "code_version": "0.1.0",
+      "coverage_pct": 75.0,
+      "cv_pct": 18.3,
+      "date_local": "2026-11-11",
+      "gap_count": 2,
+      "gmi_pct": 6.5,
+      "insufficient_data": false,
+      "insufficient_reasons": [],
+      "mean": 132.4,
+      "n": 216,
+      "n_excluded": 0,
+      "tir_pct": 97.2
+    },
+    {
+      "above_pct": 2.7,
+      "below_pct": 0.0,
+      "code_version": "0.1.0",
+      "coverage_pct": 91.3,
+      "cv_pct": 15.6,
+      "date_local": "2026-11-12",
+      "gap_count": 0,
+      "gmi_pct": 6.5,
+      "insufficient_data": false,
+      "insufficient_reasons": [],
+      "mean": 132.1,
+      "n": 263,
+      "n_excluded": 0,
+      "tir_pct": 97.3
+    },
+    {
+      "above_pct": 2.1,
+      "below_pct": 0.0,
+      "code_version": "0.1.0",
+      "coverage_pct": 100.0,
+      "cv_pct": 20.0,
+      "date_local": "2026-11-13",
+      "gap_count": 0,
+      "gmi_pct": 6.3,
+      "insufficient_data": false,
+      "insufficient_reasons": [],
+      "mean": 125.4,
+      "n": 280,
+      "n_excluded": 8,
+      "tir_pct": 97.9
+    }
+  ],
+  "description": "M4-T4 golden \u2014 metrics_daily and quality_flags for the four committed fixture days, mirrored into one database in date order with the Sensor Start treatment.",
+  "flags": {
+    "by_flag": {
+      "compression_suspect": 8,
+      "gap": 2,
+      "sensor_change": 1,
+      "warmup": 1
+    },
+    "excluded": 8,
+    "rows": [
+      {
+        "detail": "2026-11-11T01:55/08:00",
+        "entry_id": "6af41f54cc11c652db000017",
+        "flag": "gap"
+      },
+      {
+        "detail": "2026-11-11T23:55/2026-11-12T02:05",
+        "entry_id": "6af554b4cc11c652db0000d7",
+        "flag": "gap"
+      },
+      {
+        "detail": "2026-11-12T00:00",
+        "entry_id": "6af554b4cc11c652db0000d7",
+        "flag": "sensor_change"
+      },
+      {
+        "detail": "2026-11-12T00:00/02:00",
+        "entry_id": "6af5732c74c3056f7f000000",
+        "flag": "warmup"
+      },
+      {
+        "detail": "2026-11-13T02:45/03:20",
+        "entry_id": "6af6ce0cfba70fbaf8000021",
+        "flag": "compression_suspect"
+      },
+      {
+        "detail": "2026-11-13T02:45/03:20",
+        "entry_id": "6af6cf38fba70fbaf8000022",
+        "flag": "compression_suspect"
+      },
+      {
+        "detail": "2026-11-13T02:45/03:20",
+        "entry_id": "6af6d064fba70fbaf8000023",
+        "flag": "compression_suspect"
+      },
+      {
+        "detail": "2026-11-13T02:45/03:20",
+        "entry_id": "6af6d190fba70fbaf8000024",
+        "flag": "compression_suspect"
+      },
+      {
+        "detail": "2026-11-13T02:45/03:20",
+        "entry_id": "6af6d2bcfba70fbaf8000025",
+        "flag": "compression_suspect"
+      },
+      {
+        "detail": "2026-11-13T02:45/03:20",
+        "entry_id": "6af6d3e8fba70fbaf8000026",
+        "flag": "compression_suspect"
+      },
+      {
+        "detail": "2026-11-13T02:45/03:20",
+        "entry_id": "6af6d514fba70fbaf8000027",
+        "flag": "compression_suspect"
+      },
+      {
+        "detail": "2026-11-13T02:45/03:20",
+        "entry_id": "6af6d640fba70fbaf8000028",
+        "flag": "compression_suspect"
+      }
+    ]
+  },
+  "generated_by": "scripts/make_golden.py",
+  "inputs": {
+    "entries": [
+      "entries_clean_day.json",
+      "entries_gap_day.json",
+      "entries_warmup_day.json",
+      "entries_compression_day.json"
+    ],
+    "expected_readings_per_day": 288,
+    "fetched_at": 1765000000000,
+    "gate": {
+      "min_coverage_pct": 70.0,
+      "min_n": 12
+    },
+    "local_tz": "America/Chicago",
+    "treatments": [
+      "treatments_sensor_start.json"
+    ]
+  }
+}

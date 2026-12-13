@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags gate
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags gate golden
 
 verify: lint secretcheck test
 
@@ -118,3 +118,10 @@ N ?= 288
 COVERAGE ?= 100.0
 gate:
 	@PYTHONPATH=src $(PY) -m glucoseledger.gate --n $(N) --coverage $(COVERAGE)
+
+# M4-T4: regenerate tests/golden/metrics_daily.json — the pinned metrics_daily and
+# quality_flags for all four fixture days, mirrored together. Generated, never hand-edited:
+# a diff here means a number moved, so it needs a reason in the commit, not a silent edit.
+# `make verify` fails when the committed file is not what this target produces.
+golden:
+	@$(PY) scripts/make_golden.py
