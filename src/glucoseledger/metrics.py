@@ -75,7 +75,7 @@ import sqlite3
 import statistics
 import sys
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date as Date
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
@@ -179,7 +179,9 @@ class DailyMetrics:
     cv_pct: float | None = None
     gmi_pct: float | None = None
     insufficient_data: bool = False
-    code_version: str = store.CODE_VERSION
+    #: Resolved when a row is built, not frozen at import, so a row and the CLI payload
+    #: that carries it can never quote two different code versions.
+    code_version: str = field(default_factory=lambda: store.CODE_VERSION)
 
     @property
     def gate_decision(self) -> gate.GateDecision:
