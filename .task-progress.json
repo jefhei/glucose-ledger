@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M4-T5",
+  "current_task": "M4-T6",
   "blocked_on": null,
   "milestones": [
     {
@@ -287,12 +287,12 @@
         {
           "id": "M4-T5",
           "desc": "Determinism test + code version stamp",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M4-T1"
           ],
-          "commit": null
+          "commit": "0bdf40c"
         },
         {
           "id": "M4-T6",
