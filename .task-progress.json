@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M4-T6",
+  "current_task": "M5-T1",
   "blocked_on": null,
   "milestones": [
     {
@@ -297,13 +297,13 @@
         {
           "id": "M4-T6",
           "desc": "Postprandial iAUC + peak delta helper",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M4-T1",
             "M3-T5"
           ],
-          "commit": null
+          "commit": "be99a4c"
         }
       ]
     },
