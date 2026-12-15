@@ -28,6 +28,7 @@ python3 scripts/make_fixtures.py --out /tmp/fx   # write elsewhere (what the tes
 | `entries_warmup_day.json` | 2026-11-12 | 263 | 91.3% | Sensor inserted at 00:00; nothing reported for the 2-hour warmup |
 | `entries_compression_day.json` | 2026-11-13 | 288 | 100.0% | Overnight 92 → 48 → 95 dip with no missing samples |
 | `treatments_sensor_start.json` | 2026-11-12 00:00 | 1 | — | The `Sensor Start` event that dates the warmup window |
+| `treatments_meals.json` | 2026-11-10..12 | 6 | — | Meal treatments for the postprandial helper (M4-T6), plus one `Note` that is not a meal |
 | `lingo_export.csv` | 2026-11-11 | 288 | 100.0% | Lingo-style offline export of the **same day** as the gap |
 
 Coverage is `rows / 288`, 288 being a 5-minute day.
@@ -110,6 +111,18 @@ plausible sensor artefact, not a trend. The rows are all present — a compressi
 value problem, not a coverage problem, and deleting it would be exactly what the
 "never delete a flagged reading" invariant forbids.
 
+## The meal treatments: a meal is a logged event, not a guess
+
+`treatments_meals.json` is the `treatments_raw` companion for the postprandial helper
+(M4-T6). It holds three `Meal Bolus` events on the clean day at the fixture's excursion
+starts (08:05 breakfast 45 g, 12:20 lunch 60 g, 18:30 dinner 90 g), one `Carb Correction`
+(gap day 12:20, 40 g), one `Meal Bolus` (warmup day 08:05, 45 g), and one `Note` at
+10:00 on the clean day that carries no carbs and is **not** a meal. Every meal's 15-minute
+pre-meal baseline and 2-hour response window are inside live data: the gap-day lunch is
+after the six-hour hole ends (08:00), and the warmup-day breakfast is after the 2-hour
+warmup ends (02:00). The `Note` is deliberate: an event type outside `Meal Bolus` /
+`Carb Correction` must not produce a postprandial row.
+
 ## The CSV: deliberately dangerous
 
 `lingo_export.csv` is a Lingo-style daily export of **the same day as the gap fixture**,
@@ -140,7 +153,8 @@ survives any column rename.
 ## What is not here
 
 - No real readings, and none of Jeff's history.
-- No treatments beyond the one `Sensor Start` — meal/carb treatments arrive with M3-T3/M4-T6,
-  where the postprandial helper needs them.
+- No treatments beyond the two fixture files: one `Sensor Start` (warmup) and the meal
+  events for M4-T6. A real meal log arrives with the phone in M0; the postprandial helper
+  is written against these synthetic events.
 - No calibration rows (`type: "cal"`) or meter readings (`type: "mbg"`); the mirror schema
   accepts them, but no consumer exercises them yet.

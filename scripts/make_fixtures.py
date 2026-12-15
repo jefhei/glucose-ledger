@@ -17,6 +17,7 @@ What is generated (see ``fixtures/README.md`` for the prose version):
   entries_warmup_day.json       263 readings, 2-h warmup then settling  (2026-11-12)
   entries_compression_day.json  288 readings, one night-time sharp dip  (2026-11-13)
   treatments_sensor_start.json  the Sensor Start event that dates the warmup window
+  treatments_meals.json         meal treatments (and one non-meal Note) for M4-T6
   lingo_export.csv              288-row Lingo-style export of the gap day, source=import
 
 The values are synthetic and are not a clinical reference of any kind: they exist to
@@ -274,6 +275,42 @@ def treatments_sensor_start() -> list[dict]:
     ]
 
 
+# --- meal treatments (M4-T6) -------------------------------------------------
+
+# (year, month, day, hour, minute, eventType, carbs, notes). Meals sit on the fixture-day
+# excursion starts (08:05, 12:20, 18:30) so a postprandial window has a real shape to
+# measure; the Note carries no carbs and must not be read as a meal. The gap-day lunch is
+# after the six-hour hole ends, and the warmup-day breakfast is after the 2-hour warmup —
+# both windows are intact, which is what a measured meal looks like.
+MEAL_EVENTS = (
+    (2026, 11, 10, 8, 5, "Meal Bolus", 45, "fixture breakfast"),
+    (2026, 11, 10, 10, 0, "Note", None, "fixture note; not a meal"),
+    (2026, 11, 10, 12, 20, "Meal Bolus", 60, "fixture lunch"),
+    (2026, 11, 10, 18, 30, "Meal Bolus", 90, "fixture dinner"),
+    (2026, 11, 11, 12, 20, "Carb Correction", 40, "fixture lunch (gap day)"),
+    (2026, 11, 12, 8, 5, "Meal Bolus", 45, "fixture breakfast (warmup day)"),
+)
+
+
+def treatments_meals() -> list[dict]:
+    rows: list[dict] = []
+    for index, (y, m, d, hh, mm, event_type, carbs, notes) in enumerate(MEAL_EVENTS):
+        when = datetime(y, m, d, hh, mm, tzinfo=LOCAL_TZ)
+        ms = int(when.timestamp() * 1000)
+        rows.append(
+            {
+                "_id": object_id(ms, "meal", index),
+                "eventType": event_type,
+                "created_at": when.strftime("%Y-%m-%dT%H:%M:%S.000") + LOCAL_OFFSET_STR,
+                "date": ms,
+                "carbs": carbs,
+                "notes": notes,
+                "enteredBy": "fixture",
+            }
+        )
+    return rows
+
+
 # --- the Lingo-style CSV -----------------------------------------------------
 
 # Rows whose glucose field is blank: the vendor device recorded a sample it could not
@@ -320,6 +357,7 @@ def render_all() -> dict[str, str]:
         "entries_warmup_day.json": json.dumps(entries_warmup_day(), indent=2) + "\n",
         "entries_compression_day.json": json.dumps(entries_compression_day(), indent=2) + "\n",
         "treatments_sensor_start.json": json.dumps(treatments_sensor_start(), indent=2) + "\n",
+        "treatments_meals.json": json.dumps(treatments_meals(), indent=2) + "\n",
         "lingo_export.csv": lingo_csv(2026, 11, 11),
     }
 

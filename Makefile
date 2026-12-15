@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags gate golden
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags gate golden postprandial
 
 verify: lint secretcheck test
 
@@ -125,3 +125,11 @@ gate:
 # `make verify` fails when the committed file is not what this target produces.
 golden:
 	@$(PY) scripts/make_golden.py
+
+# M4-T6: postprandial helper — 2-h iAUC and peak delta around each meal treatment
+# (Meal Bolus / Carb Correction), baseline = mean of live sgv over the 15 min before the
+# meal, flagged readings excluded and imports_raw never joined. Under-gate meals emit
+# insufficient_data and no number. `POSTPRANDIAL_ARGS=--format text` prints readable lines.
+POSTPRANDIAL_ARGS ?=
+postprandial:
+	@PYTHONPATH=src $(PY) -m glucoseledger.postprandial --db $(DB) $(POSTPRANDIAL_ARGS)

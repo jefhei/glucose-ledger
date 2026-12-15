@@ -1,0 +1,56 @@
+[
+  {
+    "_id": "6af3248caec6c3d03f000000",
+    "eventType": "Meal Bolus",
+    "created_at": "2026-11-10T08:05:00.000-06:00",
+    "date": 1794319500000,
+    "carbs": 45,
+    "notes": "fixture breakfast",
+    "enteredBy": "fixture"
+  },
+  {
+    "_id": "6af33f80aec6c3d03f000001",
+    "eventType": "Note",
+    "created_at": "2026-11-10T10:00:00.000-06:00",
+    "date": 1794326400000,
+    "carbs": null,
+    "notes": "fixture note; not a meal",
+    "enteredBy": "fixture"
+  },
+  {
+    "_id": "6af36050aec6c3d03f000002",
+    "eventType": "Meal Bolus",
+    "created_at": "2026-11-10T12:20:00.000-06:00",
+    "date": 1794334800000,
+    "carbs": 60,
+    "notes": "fixture lunch",
+    "enteredBy": "fixture"
+  },
+  {
+    "_id": "6af3b708aec6c3d03f000003",
+    "eventType": "Meal Bolus",
+    "created_at": "2026-11-10T18:30:00.000-06:00",
+    "date": 1794357000000,
+    "carbs": 90,
+    "notes": "fixture dinner",
+    "enteredBy": "fixture"
+  },
+  {
+    "_id": "6af4b1d0aec6c3d03f000004",
+    "eventType": "Carb Correction",
+    "created_at": "2026-11-11T12:20:00.000-06:00",
+    "date": 1794421200000,
+    "carbs": 40,
+    "notes": "fixture lunch (gap day)",
+    "enteredBy": "fixture"
+  },
+  {
+    "_id": "6af5c78caec6c3d03f000005",
+    "eventType": "Meal Bolus",
+    "created_at": "2026-11-12T08:05:00.000-06:00",
+    "date": 1794492300000,
+    "carbs": 45,
+    "notes": "fixture breakfast (warmup day)",
+    "enteredBy": "fixture"
+  }
+]

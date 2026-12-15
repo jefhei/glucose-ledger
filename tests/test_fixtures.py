@@ -46,6 +46,7 @@ ENTRY_FILES = (
 EXPECTED_FILES = {
     *ENTRY_FILES,
     "treatments_sensor_start.json",
+    "treatments_meals.json",
     "lingo_export.csv",
     "README.md",
 }
@@ -273,6 +274,33 @@ def test_warmup_window_is_dated_by_a_sensor_start_treatment():
     assert event["eventType"] == "Sensor Start"
     assert event["created_at"] == "2026-11-12T00:00:00.000-06:00"
     assert event["date"] == int(datetime(2026, 11, 12, tzinfo=LOCAL).timestamp() * 1000)
+
+
+def test_meal_treatments_fixture_is_well_formed_and_includes_one_note():
+    rows = load("treatments_meals.json")
+    assert len(rows) == 6
+    fields = {"_id", "eventType", "created_at", "date", "carbs", "notes", "enteredBy"}
+    ids = [row["_id"] for row in rows]
+    assert len(set(ids)) == len(ids)
+    for row in rows:
+        assert set(row) == fields
+        assert re.fullmatch(r"[0-9a-f]{24}", row["_id"])
+        assert row["enteredBy"] == "fixture"
+        parsed = datetime.fromisoformat(row["created_at"])
+        assert parsed.utcoffset() == timedelta(hours=-6)
+        assert int(parsed.timestamp() * 1000) == row["date"]
+
+    meals = [row for row in rows if row["eventType"] in ("Meal Bolus", "Carb Correction")]
+    notes = [row for row in rows if row["eventType"] == "Note"]
+    assert len(meals) == 5
+    assert len(notes) == 1
+    assert all(row["carbs"] > 0 for row in meals)
+    assert notes[0]["carbs"] is None
+    assert {row["eventType"] for row in meals} == {"Meal Bolus", "Carb Correction"}
+    assert [row["created_at"][:16] for row in meals] == [
+        "2026-11-10T08:05", "2026-11-10T12:20", "2026-11-10T18:30",
+        "2026-11-11T12:20", "2026-11-12T08:05",
+    ]
 
 
 def test_warmup_day_reports_nothing_during_the_two_hour_warmup():
