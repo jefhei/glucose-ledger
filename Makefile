@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags gate golden postprandial
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags gate golden postprandial report
 
 verify: lint secretcheck test
 
@@ -133,3 +133,15 @@ golden:
 POSTPRANDIAL_ARGS ?=
 postprandial:
 	@PYTHONPATH=src $(PY) -m glucoseledger.postprandial --db $(DB) $(POSTPRANDIAL_ARGS)
+
+# M5-T1: the report contract and its markdown — coverage first, then metrics, then flags.
+# The window is the last REPORT_WINDOW_DAYS local days (America/Chicago) of the mirror,
+# ending at the last live reading's day unless REPORT_END_DATE=YYYY-MM-DD is given. Under the
+# gate (coverage < 70 % or n < 12) the report still renders: coverage, the refusal, flags.
+# `REPORT_ARGS="--format json"` prints the contract instead of markdown.
+REPORT_WINDOW_DAYS ?= 7
+REPORT_END_DATE ?=
+REPORT_ARGS ?= --window-days $(REPORT_WINDOW_DAYS) \
+	$(if $(REPORT_END_DATE),--end-date $(REPORT_END_DATE))
+report:
+	@PYTHONPATH=src $(PY) -m glucoseledger.report --db $(DB) $(REPORT_ARGS)
