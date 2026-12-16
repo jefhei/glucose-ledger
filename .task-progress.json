@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M5-T1",
+  "current_task": "M5-T2",
   "blocked_on": null,
   "milestones": [
     {
@@ -313,12 +313,12 @@
         {
           "id": "M5-T1",
           "desc": "report.py: coverage first, then metrics, then flags",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M4-T4"
           ],
-          "commit": null
+          "commit": "482f43e"
         },
         {
           "id": "M5-T2",
