@@ -236,3 +236,10 @@ readings stay in the raw layer for anyone who wants to look at them.
 
 Descriptive statistics only. No diagnosis, no dosing, no safety alerting. See the
 anti-goals in `PRD.md`.
+
+Every rendered report closes with a versioned caveat block (`CAVEAT_VERSION` in
+`src/glucoseledger/report.py`), carried in the JSON output as `caveats` and rendered from the
+report contract's own fields — window, coverage, gate state, exclusion count, code version —
+rather than copied into this README, so the text cannot drift from the numbers it describes.
+The version identifies the exact wording a human signs off; changing the text means bumping
+the version.

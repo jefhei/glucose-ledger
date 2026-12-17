@@ -33,8 +33,17 @@ Every field of the PRD contract is present, with the same names where the PRD na
   ``gap:2026-11-11T01:55/08:00``), de-duplicated in the flag set's deterministic order
   (reading time, flag name, entry id). Flags annotate; the list is how the flagged parts
   of the week stay visible even when their readings were excluded from a statistic.
-* **The caveat version** is stamped in the contract; rendering the versioned caveat block
-  itself is M5-T2.
+* **The versioned caveat block (M5-T2).** After the flags, the report closes with the
+  caveat block: the statements a reader needs in order to read the numbers and the flags
+  correctly. It is rendered from the contract's own fields (:func:`render_caveats`) rather
+  than pasted from the README, so it cannot drift from what the report measured — the
+  window and its coverage, which state the data gate was in, and how many readings were
+  excluded are all read off the same contract the markdown was built from. The same lines
+  are carried in the JSON output as ``caveats``, stamped with
+  :data:`CAVEAT_VERSION` (the version of this text) and :data:`store.CODE_VERSION`. A
+  change to the wording must bump ``CAVEAT_VERSION``: the version identifies the exact
+  text a human signed off (PRD §Closed-World Invariants, `[review]`), and a test pins
+  both the version and the lines.
 
 ``imports_raw`` is never read: the report reads ``v_live_entries`` through the same live
 path as the metrics and flags layers, so an offline CSV cannot change the window, the
@@ -73,17 +82,79 @@ __all__ = [
     "ReportContract",
     "compute_report",
     "main",
+    "render_caveats",
     "render_markdown",
 ]
 
 #: The weekly report window, in local days. A caller may ask for another width.
 DEFAULT_WINDOW_DAYS = 7
 
-#: Version of the caveat text. Stamped in the contract; M5-T2 renders the block itself.
+#: Version of the caveat text. The block is carried in the contract, the JSON output and
+#: the rendered markdown; bump this whenever the wording below changes, because the version
+#: identifies the exact text a human signs off (PRD F7, `[review]` invariant).
 CAVEAT_VERSION = "2026-11-24"
 
 LOCAL_TZ = metrics.LOCAL_TZ
 GAP_THRESHOLD_MS = metrics.GAP_THRESHOLD_MS
+
+
+def render_caveats(contract: ReportContract) -> tuple[str, ...]:
+    """The versioned caveat block, rendered from the contract's own fields (M5-T2).
+
+    Every line that states a number reads it off ``contract`` — the window, the coverage,
+    which state the data gate was in, how many readings were excluded, and the caveat and
+    code versions — so the block cannot describe a report it did not come from and needs
+    no copy of the text in the README. The remaining lines are the standing rules of the
+    series (gaps stay gaps, imports never join live numbers, descriptive only). Fixed
+    order, no clock, no branching on anything but the contract.
+    """
+    lines: list[str] = [
+        f"Caveat block version {contract.caveat_version}; "
+        f"code version {contract.code_version}.",
+    ]
+
+    if contract.window_start is None or contract.window_end is None:
+        lines.append(
+            "Window: no readings in the mirror, so there is no window to describe and no "
+            "reading is invented to fill one."
+        )
+    else:
+        expected = contract.window_days * metrics.EXPECTED_READINGS_PER_DAY
+        lines.append(
+            f"Window: {contract.window_days} local day(s) ending {contract.window_end} "
+            f"({LOCAL_TZ}); {contract.coverage_pct:.1f}% coverage, {contract.n_entries} of "
+            f"{expected} expected {metrics.EXPECTED_CADENCE_MINUTES}-minute readings present."
+        )
+
+    thresholds = (
+        f"thresholds {gate.MIN_COVERAGE_PCT:.1f}% coverage and {gate.MIN_N} analysed readings"
+    )
+    if contract.insufficient_data:
+        reasons = ", ".join(contract.reasons)
+        lines.append(
+            f"Data gate: closed at {contract.coverage_pct:.1f}% coverage and "
+            f"{contract.n_analysed} analysed readings ({thresholds}; reasons: {reasons}); "
+            "no metric is emitted."
+        )
+    else:
+        lines.append(
+            f"Data gate: open at {contract.coverage_pct:.1f}% coverage and "
+            f"{contract.n_analysed} analysed readings ({thresholds})."
+        )
+
+    lines.extend(
+        [
+            f"Flags: {contract.n_excluded} of {contract.n_entries} present readings were "
+            "excluded from the statistics; every flagged reading stays in the flag list and "
+            "no reading is deleted.",
+            "Gaps: a gap is reported as a gap; no value is interpolated, forward-filled or "
+            "zero-filled.",
+            "Imports: offline CSV rows (imports_raw) are never joined into these live numbers.",
+            "Scope: descriptive statistics of the stored series only; not a medical device, "
+            "and not a basis for a treatment decision.",
+        ]
+    )
+    return tuple(lines)
 
 
 @dataclass(frozen=True)
@@ -112,6 +183,10 @@ class ReportContract:
     caveat_version: str = CAVEAT_VERSION
     code_version: str = field(default_factory=lambda: store.CODE_VERSION)
 
+    def caveats(self) -> tuple[str, ...]:
+        """The versioned caveat block, rendered from this contract's own fields (M5-T2)."""
+        return render_caveats(self)
+
     def as_json(self) -> dict[str, Any]:
         return {
             "window_days": self.window_days,
@@ -134,6 +209,7 @@ class ReportContract:
             "insufficient_data": self.insufficient_data,
             "reasons": list(self.reasons),
             "caveat_version": self.caveat_version,
+            "caveats": list(self.caveats()),
             "code_version": self.code_version,
         }
 
@@ -343,10 +419,11 @@ def compute_report(
 
 
 def render_markdown(contract: ReportContract) -> str:
-    """The contract as markdown: coverage first, then metrics, then flags.
+    """The contract as markdown: coverage first, then metrics, then flags, then caveats.
 
-    Descriptive only: measured values, the window they describe, and the flags that
-    qualify them. No rating, no recommendation, no advice.
+    Descriptive only: measured values, the window they describe, the flags that qualify
+    them, and the versioned caveat block (:func:`render_caveats`) that says how to read
+    them. No rating, no recommendation, no advice.
     """
     if contract.window_start is None or contract.window_end is None:
         span = "no readings in the mirror, so no window to describe"
@@ -398,6 +475,9 @@ def render_markdown(contract: ReportContract) -> str:
         lines.extend(f"- {flag}" for flag in contract.flags)
     else:
         lines.append("No flags in this window.")
+
+    lines.extend(["", "## Caveats"])
+    lines.extend(f"- {caveat}" for caveat in contract.caveats())
 
     return "\n".join(lines)
 

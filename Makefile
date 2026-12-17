@@ -135,6 +135,8 @@ postprandial:
 	@PYTHONPATH=src $(PY) -m glucoseledger.postprandial --db $(DB) $(POSTPRANDIAL_ARGS)
 
 # M5-T1: the report contract and its markdown — coverage first, then metrics, then flags.
+# M5-T2: the versioned caveat block closes the report and rides in the JSON as `caveats`;
+# its text lives in report.py (CAVEAT_VERSION), rendered from the contract's own fields.
 # The window is the last REPORT_WINDOW_DAYS local days (America/Chicago) of the mirror,
 # ending at the last live reading's day unless REPORT_END_DATE=YYYY-MM-DD is given. Under the
 # gate (coverage < 70 % or n < 12) the report still renders: coverage, the refusal, flags.

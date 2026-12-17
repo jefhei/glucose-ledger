@@ -20,6 +20,10 @@ each as an independent reading of the same claim:
 * **Determinism** — the CLI prints byte-identical markdown and JSON twice and across
   different ``PYTHONHASHSEED`` values, stamps the code version and reads no clock.
 * **Wording** — descriptive only: no advice, no diagnosis, no good/bad labels.
+* **The versioned caveat block (M5-T2)** — pinned verbatim for a sufficient window, a refused
+  window and an empty mirror; the block is rendered from the contract (a changed version,
+  coverage or count changes the lines), carried in the JSON output as ``caveats``, closes
+  the markdown after the flags, and is unchanged by a CSV import.
 """
 
 from __future__ import annotations
@@ -30,6 +34,7 @@ import os
 import statistics
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -236,7 +241,7 @@ def test_an_empty_mirror_renders_insufficient_data_without_inventing_a_window():
 # --- coverage first, then metrics, then flags ---------------------------------------
 
 
-def test_markdown_prints_coverage_then_metrics_then_flags():
+def test_markdown_prints_coverage_then_metrics_then_flags_then_caveats():
     conn = store.connect(":memory:")
     try:
         seed(conn)
@@ -248,7 +253,8 @@ def test_markdown_prints_coverage_then_metrics_then_flags():
     coverage_at = markdown.index("## Coverage")
     metrics_at = markdown.index("## Metrics")
     flags_at = markdown.index("## Flags")
-    assert coverage_at < metrics_at < flags_at
+    caveats_at = markdown.index("## Caveats")
+    assert coverage_at < metrics_at < flags_at < caveats_at
     assert markdown.index("Coverage: 91.6%") < markdown.index("Mean: 128.3")
 
     assert markdown.startswith("# GlucoseLedger report")
@@ -269,7 +275,12 @@ def test_markdown_prints_coverage_then_metrics_then_flags():
         "- compression_suspect:2026-11-13T02:45/03:20",
     ):
         assert line in markdown, f"missing from rendered report: {line}"
-    assert markdown.rstrip().endswith("- compression_suspect:2026-11-13T02:45/03:20")
+    flags_section = markdown.split("## Flags", 1)[1].split("## Caveats", 1)[0]
+    assert flags_section.rstrip().endswith("- compression_suspect:2026-11-13T02:45/03:20")
+    # The caveat block closes the report: nothing is rendered after it.
+    assert markdown.split("## Caveats", 1)[1].rstrip().splitlines()[-1] == (
+        "- " + contract.caveats()[-1]
+    )
 
 
 def test_markdown_of_a_clean_window_says_so_when_there_are_no_flags():
@@ -482,3 +493,227 @@ def test_postprandial_meal_counts_are_the_m4_t6_rows_in_the_window():
     assert all(row.event_type in ("Meal Bolus", "Carb Correction") for row in meals)
     local_dates = {row.meal_local[:10] for row in meals}
     assert local_dates <= {"2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"}
+
+
+# --- the versioned caveat block (M5-T2) ---------------------------------------------
+
+STANDING_CAVEATS = (
+    "Gaps: a gap is reported as a gap; no value is interpolated, forward-filled or "
+    "zero-filled.",
+    "Imports: offline CSV rows (imports_raw) are never joined into these live numbers.",
+    "Scope: descriptive statistics of the stored series only; not a medical device, "
+    "and not a basis for a treatment decision.",
+)
+
+
+def test_caveat_version_is_an_iso_date_and_stamped_in_the_contract():
+    from datetime import date as Date
+
+    assert Date.fromisoformat(report.CAVEAT_VERSION)  # raises on a non-date version
+    assert report.CAVEAT_VERSION == "2026-11-24"
+
+    conn = store.connect(":memory:")
+    try:
+        store.apply_migrations(conn)
+        seed(conn)
+        contract = report.compute_report(conn, window_days=4)
+    finally:
+        conn.close()
+    assert contract.caveat_version == report.CAVEAT_VERSION
+    assert contract.caveats()[0] == (
+        f"Caveat block version {report.CAVEAT_VERSION}; code version {store.CODE_VERSION}."
+    )
+
+
+def test_sufficient_window_caveat_block_is_pinned_verbatim():
+    conn = store.connect(":memory:")
+    try:
+        seed(conn)
+        contract = report.compute_report(conn, window_days=4)
+        markdown = report.render_markdown(contract)
+    finally:
+        conn.close()
+
+    assert contract.caveats() == (
+        f"Caveat block version 2026-11-24; code version {store.CODE_VERSION}.",
+        "Window: 4 local day(s) ending 2026-11-13 (America/Chicago); 91.6% coverage, "
+        "1055 of 1152 expected 5-minute readings present.",
+        "Data gate: open at 91.6% coverage and 1047 analysed readings "
+        "(thresholds 70.0% coverage and 12 analysed readings).",
+        "Flags: 8 of 1055 present readings were excluded from the statistics; every "
+        "flagged reading stays in the flag list and no reading is deleted.",
+        *STANDING_CAVEATS,
+    )
+    # The markdown carries the same lines, in the same order, as the output's block.
+    block_at = markdown.index("## Caveats")
+    assert markdown[:block_at].rstrip().endswith("- compression_suspect:2026-11-13T02:45/03:20")
+    rendered = markdown[block_at:].splitlines()
+    assert rendered[0] == "## Caveats"
+    assert rendered[1:] == [f"- {line}" for line in contract.caveats()]
+
+
+def test_insufficient_window_caveat_block_states_the_closed_gate_verbatim():
+    conn = store.connect(":memory:")
+    try:
+        seed(conn)
+        contract = report.compute_report(conn)  # default 7 days over 4 fixture days
+        markdown = report.render_markdown(contract)
+    finally:
+        conn.close()
+
+    assert contract.insufficient_data is True
+    assert contract.caveats() == (
+        f"Caveat block version 2026-11-24; code version {store.CODE_VERSION}.",
+        "Window: 7 local day(s) ending 2026-11-13 (America/Chicago); 52.3% coverage, "
+        "1055 of 2016 expected 5-minute readings present.",
+        "Data gate: closed at 52.3% coverage and 1047 analysed readings "
+        "(thresholds 70.0% coverage and 12 analysed readings; reasons: coverage_below_min); "
+        "no metric is emitted.",
+        "Flags: 8 of 1055 present readings were excluded from the statistics; every "
+        "flagged reading stays in the flag list and no reading is deleted.",
+        *STANDING_CAVEATS,
+    )
+    # The refusal ships as text: the caveat block renders even when no metric does.
+    for line in contract.caveats():
+        assert f"- {line}" in markdown
+    assert "Mean:" not in markdown
+
+
+def test_empty_mirror_caveat_block_invents_no_window():
+    conn = store.connect(":memory:")
+    try:
+        store.apply_migrations(conn)
+        contract = report.compute_report(conn)
+        markdown = report.render_markdown(contract)
+    finally:
+        conn.close()
+
+    caveats = contract.caveats()
+    assert caveats[0] == (
+        f"Caveat block version 2026-11-24; code version {store.CODE_VERSION}."
+    )
+    assert caveats[1] == (
+        "Window: no readings in the mirror, so there is no window to describe and no "
+        "reading is invented to fill one."
+    )
+    assert caveats[2] == (
+        "Data gate: closed at 0.0% coverage and 0 analysed readings "
+        "(thresholds 70.0% coverage and 12 analysed readings; reasons: "
+        "coverage_below_min, n_below_min); no metric is emitted."
+    )
+    assert caveats[3] == (
+        "Flags: 0 of 0 present readings were excluded from the statistics; every flagged "
+        "reading stays in the flag list and no reading is deleted."
+    )
+    assert caveats[4:] == STANDING_CAVEATS
+    assert "## Caveats" in markdown and f"- {caveats[1]}" in markdown
+
+
+def test_caveat_block_is_rendered_from_the_contract_not_a_fixed_string():
+    """Different contract in -> different block: the numbers are read off the output."""
+    base = report.ReportContract(
+        window_days=1,
+        window_start="2026-11-10",
+        window_end="2026-11-10",
+        n_entries=288,
+        n_analysed=288,
+        n_excluded=0,
+        coverage_pct=100.0,
+        gap_count=0,
+        mean=124.6,
+        tir_pct=97.9,
+        below_pct=0.0,
+        above_pct=2.1,
+        cv_pct=20.3,
+        gmi_pct=6.3,
+        meals_logged=3,
+        meals_analysed=3,
+        flags=(),
+        insufficient_data=False,
+        reasons=(),
+    )
+    other = replace(
+        base,
+        window_days=3,
+        window_start="2026-11-08",
+        window_end="2026-11-10",
+        n_entries=300,
+        n_analysed=296,
+        n_excluded=4,
+        coverage_pct=34.7,
+        insufficient_data=True,
+        reasons=("coverage_below_min",),
+        caveat_version="2099-01-01",
+        code_version="9.9.9-test",
+    )
+
+    first = base.caveats()
+    second = other.caveats()
+    assert first[0] == (
+        f"Caveat block version {report.CAVEAT_VERSION}; code version {store.CODE_VERSION}."
+    )
+    assert first[1] == (
+        "Window: 1 local day(s) ending 2026-11-10 (America/Chicago); 100.0% coverage, "
+        "288 of 288 expected 5-minute readings present."
+    )
+    assert first[2] == (
+        "Data gate: open at 100.0% coverage and 288 analysed readings "
+        "(thresholds 70.0% coverage and 12 analysed readings)."
+    )
+    assert first[3].startswith("Flags: 0 of 288 present readings were excluded")
+
+    # The version stamp and every stated number follow the contract they were rendered from.
+    assert second[0] == "Caveat block version 2099-01-01; code version 9.9.9-test."
+    assert "3 local day(s) ending 2026-11-10" in second[1]
+    assert "34.7% coverage, 300 of 864 expected" in second[1]
+    assert second[2] == (
+        "Data gate: closed at 34.7% coverage and 296 analysed readings "
+        "(thresholds 70.0% coverage and 12 analysed readings; reasons: coverage_below_min); "
+        "no metric is emitted."
+    )
+    assert "4 of 300 present readings" in second[3]
+    assert second[4:] == first[4:] == STANDING_CAVEATS
+
+
+def test_caveat_block_ships_in_the_json_output_and_is_deterministic(tmp_path):
+    path = tmp_path / "mirror.sqlite"
+    conn = store.connect(path)
+    try:
+        seed(conn)
+    finally:
+        conn.close()
+
+    args = ["--db", str(path), "--window-days", "4", "--format", "json"]
+    first = _run_module(args, hash_seed="0")
+    second = _run_module(args, hash_seed="31337")
+    assert first.returncode == 0, first.stderr
+    assert first.stdout == second.stdout
+
+    payload = json.loads(first.stdout)
+    assert payload["report"]["caveats"] == [
+        f"Caveat block version 2026-11-24; code version {store.CODE_VERSION}.",
+        "Window: 4 local day(s) ending 2026-11-13 (America/Chicago); 91.6% coverage, "
+        "1055 of 1152 expected 5-minute readings present.",
+        "Data gate: open at 91.6% coverage and 1047 analysed readings "
+        "(thresholds 70.0% coverage and 12 analysed readings).",
+        "Flags: 8 of 1055 present readings were excluded from the statistics; every "
+        "flagged reading stays in the flag list and no reading is deleted.",
+        *STANDING_CAVEATS,
+    ]
+
+    md = _run_module(["--db", str(path), "--window-days", "4"], hash_seed="9")
+    assert md.returncode == 0, md.stderr
+    for line in payload["report"]["caveats"]:
+        assert f"- {line}" in md.stdout
+
+
+def test_importing_the_lingo_csv_leaves_the_caveat_block_unchanged():
+    conn = store.connect(":memory:")
+    try:
+        seed(conn)
+        before = report.compute_report(conn, window_days=4).caveats()
+        importer.import_file(conn, FIXTURES / "lingo_export.csv", ingested_at=FETCHED_AT)
+        after = report.compute_report(conn, window_days=4).caveats()
+    finally:
+        conn.close()
+    assert after == before
