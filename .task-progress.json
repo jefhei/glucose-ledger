@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M5-T2",
+  "current_task": "M5-T3",
   "blocked_on": null,
   "milestones": [
     {
@@ -323,12 +323,12 @@
         {
           "id": "M5-T2",
           "desc": "Versioned caveat block from output",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M5-T1"
           ],
-          "commit": null
+          "commit": "d1388f1"
         },
         {
           "id": "M5-T3",
