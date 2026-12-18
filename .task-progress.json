@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M5-T3",
+  "current_task": "M5-T4",
   "blocked_on": null,
   "milestones": [
     {
@@ -333,13 +333,13 @@
         {
           "id": "M5-T3",
           "desc": "Cron: nightly sync + weekly report to Telegram/vault",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M5-T1",
             "M3-T6"
           ],
-          "commit": null
+          "commit": "a563b75"
         },
         {
           "id": "M5-T4",
