@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags gate golden postprandial report
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv sync status metrics flags gate golden postprandial report sync-cron report-cron
 
 verify: lint secretcheck test
 
@@ -147,3 +147,21 @@ REPORT_ARGS ?= --window-days $(REPORT_WINDOW_DAYS) \
 	$(if $(REPORT_END_DATE),--end-date $(REPORT_END_DATE))
 report:
 	@PYTHONPATH=src $(PY) -m glucoseledger.report --db $(DB) $(REPORT_ARGS)
+
+# M5-T3: the nightly sync cron entry point — runs `glucoseledger sync` in its own process,
+# silent on success, alert through the Hermes gateway on failure (exit 3 if the alert
+# could not be sent). `SYNC_CRON_ARGS=--dry-run` prints the alert instead of sending it.
+SYNC_CRON_ARGS ?=
+sync-cron:
+	@bash scripts/report_cron.sh sync --db $(DB) --secret-env $(STACK_ENV) $(SYNC_CRON_ARGS)
+
+# M5-T3: the weekly report cron entry point — renders the report (M5-T1/T2), writes the
+# vault note (VAULT_DIR, else $GLUCOSE_VAULT_DIR, else the path `rpi4-vault` prints), then
+# pushes the same markdown to Telegram. `REPORT_CRON_ARGS=--dry-run` prints what Telegram
+# would get and writes/sends nothing (the local harness — never ping the chat to test).
+VAULT_DIR ?=
+REPORT_CRON_ARGS ?=
+report-cron:
+	@bash scripts/report_cron.sh report --db $(DB) --window-days $(REPORT_WINDOW_DAYS) \
+		$(if $(REPORT_END_DATE),--end-date $(REPORT_END_DATE)) \
+		$(if $(VAULT_DIR),--vault-dir $(VAULT_DIR)) $(REPORT_CRON_ARGS)

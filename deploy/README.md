@@ -303,8 +303,111 @@ fallback; holding the lock in a second process made the run exit `0` with
 
 **Installing the schedule is a hand-off, not part of this repo's build.** The nightly
 Hermes cron job (or a systemd timer) that calls `bash scripts/backup_cron.sh` from
-`~/code/github/glucose-ledger` is created once, deliberately, by the operator — creating
-scheduled jobs is never done from an unattended build run.
+`~/code/github/glucose-ledger` is created once, deliberately, by the operator — scheduled
+jobs are never created from an unattended build run.
+
+## Cron the sync and the weekly report (M5-T3)
+
+```sh
+make sync-cron                                  # nightly: one ETL run, silent on success
+bash scripts/report_cron.sh sync --dry-run      # print the failure alert, send nothing
+make report-cron VAULT_DIR=/path/to/vault       # weekly: report -> vault note + Telegram
+make report-cron REPORT_CRON_ARGS=--dry-run     # print what Telegram would get, write nothing
+```
+
+`scripts/report_cron.sh` → `glucoseledger.reportcron` has two jobs sharing one log, one
+no-overlap lock pattern and one alert path (`hermes send --to telegram` on stdin, no token
+in this repo):
+
+**`sync` (nightly).** Runs `python -m glucoseledger sync` — the same entry point as
+`make sync` — in its own process, and:
+
+- **passes silently** — exit `0`, empty stdout, one log line with the inserted counts when
+  the CLI's JSON report can be read (`job=sync status=pass exit=0 inserted_entries=4 …`);
+- **alerts on failure**: exit `1` is an unreadable page or a refused row (nothing from that
+  page was written); exit `2` is a config, secrets-file or schema problem and is worded as
+  *did not start*, because a retry will not change it. The alert names the exit code, the
+  mirror path and the tail of the sync's redacted output;
+- exits `3` when the alert itself could not be delivered, with the alert printed to stdout
+  as the fallback.
+
+**`report` (weekly).** Computes the M5-T1 report contract, renders the markdown (M5-T1) and
+the caveat block (M5-T2) with it, then delivers to **both** destinations:
+
+1. a vault note at `<vault>/GlucoseLedger/<window_end>-weekly.md`, mode `0600` in a `0700`
+   folder, byte-identical to the rendered markdown, written by an atomic rename and
+   overwritten in place — re-running the same week leaves one note, not two;
+2. the same markdown to Telegram via `hermes send --to telegram`.
+
+The vault root comes from `--vault-dir` (make: `VAULT_DIR=`), else `$GLUCOSE_VAULT_DIR`,
+else the path printed by `rpi4-vault` (the gvfs SFTP mount of the rpi4 vault). A missing or
+unreadable vault directory is never created: the run sends an explicit `NOT DELIVERED`
+alert to Telegram and exits `3`, because a local folder silently standing in for the mount
+would hide every note on the wrong host. If the note landed but the Telegram push failed,
+the report markdown is printed to stdout (the runner's own output carries it) and the run
+exits `3`.
+
+Under the data gate (`insufficient_data`) the report is still rendered and delivered as
+text to both destinations, exit `0` — a refused window is a delivered answer, not a
+delivery failure.
+
+Telegram caps a message at 4096 characters, so above ~3500 characters the flags list is
+shortened from the end with a line naming how many flags were left in the vault note. The
+caveat block is never cut (the PRD `[review]` invariant asks for it verbatim) and the vault
+note always carries the full markdown.
+
+Exit codes (both jobs): `0` pass, skipped (another tick holds the lock) or dry run; `1` the
+report could not be computed / the sync failed and the alert went out (sync also returns
+the CLI's `2`); `3` not delivered. Lock and log live at `~/glucose/logs/report.log` (`0600`)
+with `report.sync.lock` / `report.report.lock`; an append-only one line per run. A delivered
+alert is not printed again — a Hermes cron job's stdout is republished to the same chat.
+
+Measured on debian2, 2026-12-18 against a seeded fixture mirror (the four fixture days) and
+a missing secrets file — both `--dry-run`, nothing sent, no note written:
+
+```
+$ PYTHONPATH=src python3 -m glucoseledger.reportcron report --db /tmp/mirror.sqlite \
+    --window-days 4 --dry-run --today 2026-12-18
+# GlucoseLedger report
+
+Window: 2026-11-10 to 2026-11-13 (4 day(s), America/Chicago)
+
+## Coverage
+- Coverage: 91.6% (1055 of 1152 expected 5-minute readings present)
+- Readings present: 1055 (analysed: 1047, excluded by flags: 8)
+...
+```
+
+```
+$ PYTHONPATH=src python3 -m glucoseledger.reportcron sync --db /tmp/mirror.sqlite \
+    --secret-env /tmp/missing.env --dry-run --today 2026-12-18
+GlucoseLedger sync FAILED (exit 2) — 2026-12-18
+the sync did not start: a config, secrets-file or mirror-schema problem (fix the setup; a retry will not change the answer).
+mirror: /tmp/mirror.sqlite
+output (last 2 lines):
+  error: /tmp/missing.env: no secrets file. Create it with the required keys and mode 0600:
+    install -m 600 /dev/null /tmp/missing.env
+log: /home/jeff/glucose/logs/report.log
+next: make sync on debian2; see deploy/README.md § Cron the sync and weekly report
+```
+
+**Installing the two schedules is a hand-off, not part of this repo's build** — the M2-T3
+rule applies here too. Created once by the operator on debian2. Each wrapper under
+`~/.hermes/scripts/` is two lines, e.g. `cd ~/code/github/glucose-ledger && bash
+scripts/report_cron.sh sync` (or `report`); with `--no-agent` the script is the job and its
+stdout is delivered verbatim (the wrapper is silent on success; the report is pushed by
+its own `hermes send`):
+
+```sh
+hermes cron create "0 22 * * *" --name glucose-nightly-sync \
+  --no-agent --script ~/.hermes/scripts/glucose-sync-cron.sh
+hermes cron create "0 9 * * 1" --name glucose-weekly-report \
+  --no-agent --script ~/.hermes/scripts/glucose-report-cron.sh
+```
+
+Before arming them, read one report yourself: `bash scripts/report_cron.sh report
+--dry-run` prints exactly what the chat would get and writes nothing; the real wording
+sign-off is H4.
 
 ## Prove the bind is LAN-only
 

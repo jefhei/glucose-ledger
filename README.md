@@ -232,6 +232,31 @@ A caution the rules cannot remove: `compression_suspect` is a shape heuristic, n
 read-out. It flags the pattern; it does not decide that a low "did not happen", and the
 readings stay in the raw layer for anyone who wants to look at them.
 
+## Cron delivery (M5-T3)
+
+`glucoseledger.reportcron` is the scheduled entry point: nightly `sync` (silent on success,
+alert through the Hermes gateway on failure) and the weekly `report` (rendered markdown to a
+vault note and to Telegram).
+
+```bash
+make sync-cron                                    # nightly sync; silent on success
+bash scripts/report_cron.sh sync --dry-run        # print the failure alert, send nothing
+make report-cron VAULT_DIR=/path/to/vault         # weekly report -> vault note + Telegram
+make report-cron REPORT_CRON_ARGS=--dry-run       # print what Telegram would get; write nothing
+```
+
+The vault note lands at `<vault>/GlucoseLedger/<window_end>-weekly.md` (mode `0600`),
+byte-identical to the rendered markdown and overwritten in place, so re-running a week
+never leaves a second note. The vault root is `--vault-dir` (make: `VAULT_DIR=`), else
+`$GLUCOSE_VAULT_DIR`, else the path printed by `rpi4-vault`; a missing vault is never
+created — the run sends an explicit `NOT DELIVERED` alert and exits `3`. Above the Telegram
+message cap the flags list is shortened from the end with a line saying how many were left
+in the note; the caveat block is never cut, and the note always keeps the full markdown.
+Under the data gate (`insufficient_data`) the refusal still ships as text to both
+destinations, exit `0`. Exit codes: `0` pass / skipped / dry run, `1` failed with the alert
+sent, `3` not delivered. **Installing the two schedules is the operator's hand-off** — see
+`deploy/README.md` § Cron the sync and the weekly report.
+
 ## Not a medical device
 
 Descriptive statistics only. No diagnosis, no dosing, no safety alerting. See the
