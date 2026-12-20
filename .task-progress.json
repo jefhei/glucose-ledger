@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M5-T5",
+  "current_task": "M6-T1",
   "blocked_on": null,
   "milestones": [
     {
@@ -354,12 +354,12 @@
         {
           "id": "M5-T5",
           "desc": "Exercise insufficient_data path end-to-end",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M5-T1"
           ],
-          "commit": null
+          "commit": "26a060a"
         },
         {
           "id": "H4",
