@@ -16,6 +16,7 @@ What is generated (see ``fixtures/README.md`` for the prose version):
   entries_gap_day.json          216 readings, one 6-h hole              (2026-11-11)
   entries_warmup_day.json       263 readings, 2-h warmup then settling  (2026-11-12)
   entries_compression_day.json  288 readings, one night-time sharp dip  (2026-11-13)
+  entries_sparse_day.json       192 readings, 8-h daytime hole, 66.7%    (2026-11-14)
   treatments_sensor_start.json  the Sensor Start event that dates the warmup window
   treatments_meals.json         meal treatments (and one non-meal Note) for M4-T6
   lingo_export.csv              288-row Lingo-style export of the gap day, source=import
@@ -239,6 +240,10 @@ def rows_for_day(
 GAP_MINUTES = frozenset(range(2 * 60, 8 * 60, CADENCE_S // 60))
 # Warmup: nothing is emitted before 02:05, because the sensor reports nothing.
 WARMUP_MINUTES_MISSING = frozenset(range(0, int(WARMUP_FIRST_SAMPLE), CADENCE_S // 60))
+# Sparse day (M5-T5): the reader was off for the daytime — 08:00–15:55 local, 8 hours,
+# 96 samples absent. 192/288 = 66.7 % coverage, below the 70 % gate floor while n is
+# comfortably above the 12-reading floor, so the refusal is the coverage half alone.
+SPARSE_MISSING_MINUTES = frozenset(range(8 * 60, 16 * 60, CADENCE_S // 60))
 
 SENSOR_START = datetime(2026, 11, 12, 0, 0, tzinfo=LOCAL_TZ)
 
@@ -259,6 +264,10 @@ def entries_warmup_day() -> list[dict]:
 
 def entries_compression_day() -> list[dict]:
     return rows_for_day(2026, 11, 13, compression=True, kind="compression-day")
+
+
+def entries_sparse_day() -> list[dict]:
+    return rows_for_day(2026, 11, 14, missing=SPARSE_MISSING_MINUTES, kind="sparse-day")
 
 
 def treatments_sensor_start() -> list[dict]:
@@ -356,6 +365,7 @@ def render_all() -> dict[str, str]:
         "entries_gap_day.json": json.dumps(entries_gap_day(), indent=2) + "\n",
         "entries_warmup_day.json": json.dumps(entries_warmup_day(), indent=2) + "\n",
         "entries_compression_day.json": json.dumps(entries_compression_day(), indent=2) + "\n",
+        "entries_sparse_day.json": json.dumps(entries_sparse_day(), indent=2) + "\n",
         "treatments_sensor_start.json": json.dumps(treatments_sensor_start(), indent=2) + "\n",
         "treatments_meals.json": json.dumps(treatments_meals(), indent=2) + "\n",
         "lingo_export.csv": lingo_csv(2026, 11, 11),

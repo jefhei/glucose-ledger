@@ -27,6 +27,7 @@ python3 scripts/make_fixtures.py --out /tmp/fx   # write elsewhere (what the tes
 | `entries_gap_day.json` | 2026-11-11 | 216 | 75.0% | One 6-hour hole, 02:00–08:00 local |
 | `entries_warmup_day.json` | 2026-11-12 | 263 | 91.3% | Sensor inserted at 00:00; nothing reported for the 2-hour warmup |
 | `entries_compression_day.json` | 2026-11-13 | 288 | 100.0% | Overnight 92 → 48 → 95 dip with no missing samples |
+| `entries_sparse_day.json` | 2026-11-14 | 192 | 66.7% | 8-hour daytime hole (08:00–15:55); below the 70% gate, so the report refuses |
 | `treatments_sensor_start.json` | 2026-11-12 00:00 | 1 | — | The `Sensor Start` event that dates the warmup window |
 | `treatments_meals.json` | 2026-11-10..12 | 6 | — | Meal treatments for the postprandial helper (M4-T6), plus one `Note` that is not a meal |
 | `lingo_export.csv` | 2026-11-11 | 288 | 100.0% | Lingo-style offline export of the **same day** as the gap |
@@ -41,6 +42,7 @@ Measured from the committed files at generation time (2026-12-04):
 | gap day | 89 | 192 | 132.4 | 24.2 | 6 | 0 |
 | warmup day | 101 | 192 | 132.1 | 20.6 | 7 | 0 |
 | compression day | 48 | 192 | 123.8 | 26.5 | 6 | 4 |
+| sparse day | 89 | 192 | 117.7 | 27.0 | 6 | 0 |
 
 The clean day carries a short dinner excursion above 180 so time-above-range is not
 structurally zero, and no reading below 70, so it is not a low day. The compression day is
@@ -94,6 +96,21 @@ or size of a real Stelo warmup error.
 
 The 2-hour length is a fixture parameter, not a vendor constant — the flag rule needs a
 window, and M4-T2 can be written against this one.
+
+## The sparse day: under the gate, refused in text (M5-T5)
+
+The day the reader was off for the daytime: rows from **00:00 to 07:55** and again from
+**16:00 to 23:55**, nothing in between. One 8-hour hole (07:55 → 16:00), 96 samples absent,
+**192 of 288 = 66.7% coverage** — just under the 70% floor of the data gate — while `n` is
+192, far above the 12-reading floor. So the refusal on this day is the *coverage* half
+alone.
+
+That is the shape a refused window has to look like downstream: coverage is reported, the
+hole is a hole (no rows were written inside 08:00–15:55, and `delta` is `null` on both
+sides of it), every metric field is `null`, and the report still renders — as text, to the
+vault note and to Telegram — instead of being skipped. `tests/test_insufficient_e2e.py`
+drives this fixture from the SQLite mirror through the report and cron CLIs to both
+destinations.
 
 ## The compression day: the signature the flag rule is defined against
 

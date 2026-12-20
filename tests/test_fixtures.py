@@ -42,6 +42,7 @@ ENTRY_FILES = (
     "entries_gap_day.json",
     "entries_warmup_day.json",
     "entries_compression_day.json",
+    "entries_sparse_day.json",
 )
 EXPECTED_FILES = {
     *ENTRY_FILES,
@@ -356,6 +357,48 @@ def test_only_the_compression_day_contains_a_reading_below_seventy():
     for name in ENTRY_FILES:
         has_low = any(row["sgv"] < 70 for row in load(name))
         assert has_low is (name == "entries_compression_day.json"), name
+
+
+# --- the sparse day (M5-T5) ---------------------------------------------------
+
+def test_sparse_day_is_just_under_the_coverage_floor_with_an_8_hour_hole():
+    rows = load("entries_sparse_day.json")
+    assert len(rows) == 192
+    assert len(rows) / SAMPLES_PER_DAY * 100 == pytest.approx(66.7, abs=0.05)
+    assert len(rows) >= 12, "n stays above the 12-reading floor: coverage is the failing half"
+
+    holes = [
+        (previous["date"], current["date"])
+        for previous, current in zip(rows, rows[1:], strict=False)
+        if current["date"] - previous["date"] != CADENCE_MS
+    ]
+    assert len(holes) == 1, "the sparse fixture must contain exactly one hole"
+    gap_start, gap_end = holes[0]
+    start_clock = datetime.fromtimestamp(gap_start / 1000, LOCAL).strftime("%H:%M")
+    end_clock = datetime.fromtimestamp(gap_end / 1000, LOCAL).strftime("%H:%M")
+    assert (start_clock, end_clock) == ("07:55", "16:00")
+
+    inside = [row for row in rows if gap_start < row["date"] < gap_end]
+    assert inside == [], "a row was written into the hole"
+    absent = (gap_end - gap_start) // CADENCE_MS - 1
+    assert absent == 96
+    assert len(rows) + absent == SAMPLES_PER_DAY
+
+    # Both neighbours of the hole are real values and carry no invented slope across it.
+    before = next(row for row in rows if clock(row) == "07:55")
+    after = next(row for row in rows if clock(row) == "16:00")
+    assert after["delta"] is None and after["direction"] == "NOT COMPUTED"
+    assert after["sgv"] != before["sgv"]
+
+
+def test_sparse_day_is_the_same_series_model_as_the_clean_day():
+    """Only presence differs from the clean day — the values come from the same model."""
+    sparse = {clock(row): row["sgv"] for row in load("entries_sparse_day.json")}
+    clean = {clock(row): row["sgv"] for row in load("entries_clean_day.json")}
+    assert len(sparse) == 192
+    assert all(sparse[clock_name] == clean[clock_name] for clock_name in sparse)
+    assert all(clock_name not in sparse for clock_name in ("08:00", "12:00", "15:55"))
+    assert len(clean) == SAMPLES_PER_DAY
 
 
 # --- the CSV -----------------------------------------------------------------
