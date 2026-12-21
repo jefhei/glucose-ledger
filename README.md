@@ -232,6 +232,44 @@ A caution the rules cannot remove: `compression_suspect` is a shape heuristic, n
 read-out. It flags the pattern; it does not decide that a low "did not happen", and the
 readings stay in the raw layer for anyone who wants to look at them.
 
+## The import-only path (M6-T1)
+
+An offline export is a different series and stays one. `glucoseledger.normalise` projects
+`imports_raw` into the mirror's `entries_raw` shape — `_id`, `sgv`, `date`, `dateString`,
+`type`, `direction`, `device`, `delta` — with every row tagged `source=import`, so an
+import-scoped metric (M6-T2) and the daily-cadence report (M6-T3) can read it without ever
+touching the live series.
+
+```bash
+make normalise-import                                   # every imported file, as JSON
+make normalise-import NORMALISE_ARGS="--format text"    # the terminal view
+make normalise-import NORMALISE_ARGS="--source-file lingo_export.csv"
+```
+
+- **It is a projection, not a writer.** No SQL write verb and no live table name appears in
+  the module's code (a test parses its literals); a mirror with a live gap day is identical
+  before and after normalising, and its `metrics_daily` rebuild does not move. The trap
+  fixture — a full CSV day over the live 6-hour hole — still normalises to 286 entries while
+  the live day stays at 216 rows and 75 % coverage.
+- **The tag is `import`, never the vendor.** The exporter stays visible in
+  `device` (`import:lingo` / `import:clarity`) and `source_file`; `_id` is synthetic and
+  deterministic — `import:<source_file>:<row_no>` — so it cannot collide with a live 24-hex
+  Mongo ObjectId, and normalising twice gives the same ids.
+- **Nothing the export did not say is invented.** `direction` is `NOT COMPUTED` and `delta`
+  is `null` on every row; the two blank glucose cells of the fixture are counted as
+  `unvalued` and produce no entries (they stay `NULL` in `imports_raw`), never `0` and never
+  filled. `dateString` is rendered in `America/Chicago` with an explicit offset.
+- **Clarity's CSV header is still unverified.** `importer.SUPPORTED_HEADERS` recognises only
+  the Lingo shape and refuses anything else rather than guessing; the normaliser itself is
+  source-agnostic and already projects stored `source='clarity'` rows.
+
+Measured this run over `fixtures/lingo_export.csv` in a fresh mirror (`--format text`):
+
+```
+normalised imports — source=import (the mirror's entry shape)
+lingo_export.csv (lingo): 286 of 288 rows as entries, 2 unvalued, 2026-11-11 00:00 -> 2026-11-11 23:55
+```
+
 ## Cron delivery (M5-T3)
 
 `glucoseledger.reportcron` is the scheduled entry point: nightly `sync` (silent on success,

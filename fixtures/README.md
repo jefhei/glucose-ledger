@@ -163,9 +163,12 @@ a different series rather than a copy of the live rows. Over the 214 rows that o
 data, not one value equals the live reading at the same minute, which is what lets the
 M3-T5 test tell a union from a mirror.
 
-The column set is a stand-in shape, not a verified vendor schema: re-check it against one
-real export before M6-T1 is considered done. The trap (a full day overlapping a live hole)
-survives any column rename.
+The column set is a stand-in shape, not a verified vendor schema. The M6-T1 normaliser is
+source-agnostic — it already projects stored `source='clarity'` rows, tagged `import:clarity`
+— but `importer.SUPPORTED_HEADERS` still recognises only this Lingo header and refuses
+anything else rather than guessing at a Clarity file nobody has seen. Re-check the Lingo
+column set against one real export, and add Clarity's once one exists. The trap (a full day
+overlapping a live hole) survives any column rename.
 
 ## What is not here
 

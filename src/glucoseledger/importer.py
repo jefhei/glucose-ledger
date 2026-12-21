@@ -80,9 +80,10 @@ LOCAL_TZ = ZoneInfo(LOCAL_TZ_NAME)
 #: The vendor's own shape: local time with no offset, 5-minute cadence, mg/dL implied.
 TS_FORMAT = "%Y-%m-%d %H:%M"
 
-#: Header (lower-cased, stripped) → the ``source`` value it is allowed to claim. Clarity's
-#: shape is added by M6-T1, once a real export has been checked; inventing a column set here
-#: would mean guessing at a file nobody has seen.
+#: Header (lower-cased, stripped) → the ``source`` value it is allowed to claim. Only the Lingo
+#: shape is verified against a fixture. Clarity's column set has not been checked against a
+#: real export, so it is deliberately absent rather than guessed: the normaliser (M6-T1)
+#: already projects stored ``source='clarity'`` rows, and a header goes in here once one exists.
 SUPPORTED_HEADERS: dict[tuple[str, ...], str] = {
     ("timestamp", "glucose (mg/dl)"): "lingo",
 }
