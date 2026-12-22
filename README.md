@@ -270,6 +270,43 @@ normalised imports — source=import (the mirror's entry shape)
 lingo_export.csv (lingo): 286 of 288 rows as entries, 2 unvalued, 2026-11-11 00:00 -> 2026-11-11 23:55
 ```
 
+## Import-scoped metrics (M6-T2)
+
+`glucoseledger.importmetrics` computes the daily numbers over `imports_raw` alone — one
+series per imported file, never pooled with another file and never joined with the live
+series. The formulas and the data gate are the live ones: `metrics.summarise` is shared, so
+mean, TIR/TBR/TAR, CV%, GMI, coverage and the `coverage_pct < 70` / `n < 12` refusal are
+defined once. Every row is tagged `source=import`; the exporter stays visible in `exporter`
+and `device` (`import:lingo` / `import:clarity`).
+
+```bash
+make import-metrics                                     # every imported file, as JSON
+make import-metrics IMPORT_METRICS_ARGS="--format text" # the terminal view
+make import-metrics IMPORT_METRICS_ARGS="--source-file lingo_export.csv"
+```
+
+- **Read-only and separate.** The module issues no SQL of its own — its rows come from the
+  M6-T1 normaliser — names no live table (a test parses its literals), writes nothing, and
+  its output is byte-identical whatever the live series contains. A mirror with live data
+  only yields no import series. The schema has no SQL view over `imports_raw` (the store test
+  asserts no view can name it), so "view" here is a computed projection.
+- **Blanks stay blanks; gaps stay gaps; a dark day is emitted.** The fixture's two blank
+  cells are counted `unvalued` and give `n=286` at 99.3 % coverage, not 288 at 100 %. A hole
+  longer than 30 min inside a file is one `gap_count` on the day before it; a day between two
+  covered days is emitted with `n=0` and `insufficient_data`.
+- **No live flag rule is applied.** The flag layer is dated by the live treatment log; an
+  import has no treatments, so every present reading enters `n` (`n_excluded = 0`).
+- **Two files are two series.** Overlapping exports are reported side by side and never
+  summed, so a second file cannot raise a first file's coverage.
+
+Measured this run over `fixtures/lingo_export.csv` in a fresh mirror (`--format text`):
+
+```
+import-scoped metrics — source=import, one series per imported file, never joined with live data
+lingo_export.csv (import:lingo): 286 readings, 2 unvalued, 2026-11-11 00:00 -> 2026-11-11 23:55
+  2026-11-11  n=286  coverage= 99.3%  gaps=0  mean=126.0 mg/dL  TIR=97.2%  below=0.0%  above=2.8%  CV=20.1%  GMI=6.3%
+```
+
 ## Cron delivery (M5-T3)
 
 `glucoseledger.reportcron` is the scheduled entry point: nightly `sync` (silent on success,

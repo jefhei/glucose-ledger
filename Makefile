@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import sync status metrics flags gate golden postprandial report sync-cron report-cron
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics sync status metrics flags gate golden postprandial report sync-cron report-cron
 
 verify: lint secretcheck test
 
@@ -86,6 +86,14 @@ import-csv:
 NORMALISE_ARGS ?=
 normalise-import:
 	@PYTHONPATH=src $(PY) -m glucoseledger.normalise --db $(DB) $(NORMALISE_ARGS)
+
+# M6-T2: import-scoped metrics — the live metric definitions over imports_raw alone, one
+# series per imported file, never joined with live data. Read-only: writes nothing and reads
+# no live table. `IMPORT_METRICS_ARGS="--source-file lingo_export.csv"` narrows to one file,
+# `IMPORT_METRICS_ARGS=--format text` is the terminal view.
+IMPORT_METRICS_ARGS ?=
+import-metrics:
+	@PYTHONPATH=src $(PY) -m glucoseledger.importmetrics --db $(DB) $(IMPORT_METRICS_ARGS)
 
 # M3-T6: one ETL run. Exits 0 with a JSON run report even when nothing was new; 1 when the
 # store could not be read (nothing was written); 2 for a config/schema problem. `NOW_MS=...`

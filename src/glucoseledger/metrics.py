@@ -100,6 +100,7 @@ __all__ = [
     "main",
     "rebuild_daily",
     "render_text",
+    "summarise",
     "write_daily",
 ]
 
@@ -261,6 +262,58 @@ def _percent(part: int | float, whole: int | float) -> float:
     return round(100.0 * part / whole, 1)
 
 
+def summarise(
+    *,
+    date_local: str,
+    values: Sequence[int],
+    present: int,
+    gap_count: int,
+) -> DailyMetrics:
+    """One local day's row from an explicit value list — the module's one formula.
+
+    ``values`` are the readings whose values enter the statistics; ``present`` is how many
+    readings exist on the day (presence drives coverage, so a flagged reading still counts
+    there). Both live metrics (:func:`compute_daily`) and the import-scoped view
+    (:mod:`glucoseledger.importmetrics`, M6-T2) call this, so the two can never define a
+    mean, a TIR or the gate two different ways while staying separate series.
+
+    The data gate is asked exactly once, with the rounded coverage that will be printed.
+    """
+    n = len(values)
+    n_excluded = present - n
+    coverage_pct = round(min(100.0, _percent(present, EXPECTED_READINGS_PER_DAY)), 1)
+
+    if gate.evaluate(n=n, coverage_pct=coverage_pct).insufficient_data:
+        return DailyMetrics(
+            date_local=date_local,
+            n=n,
+            coverage_pct=coverage_pct,
+            gap_count=gap_count,
+            n_excluded=n_excluded,
+            insufficient_data=True,
+        )
+
+    mean = math.fsum(values) / n
+    below = sum(1 for value in values if value < RANGE_LOW)
+    above = sum(1 for value in values if value > RANGE_HIGH)
+    in_range = n - below - above
+
+    return DailyMetrics(
+        date_local=date_local,
+        n=n,
+        coverage_pct=coverage_pct,
+        gap_count=gap_count,
+        n_excluded=n_excluded,
+        mean=round(mean, 1),
+        tir_pct=_percent(in_range, n),
+        below_pct=_percent(below, n),
+        above_pct=_percent(above, n),
+        cv_pct=round(100.0 * statistics.stdev(values) / mean, 1),
+        gmi_pct=round(GMI_INTERCEPT + GMI_SLOPE * mean, 1),
+        insufficient_data=False,
+    )
+
+
 def _metrics_for(
     day: Date,
     readings: Sequence[Reading],
@@ -275,39 +328,12 @@ def _metrics_for(
     difference is written down as ``n_excluded`` rather than left for a reader to guess.
     """
     present = len(readings)
-    coverage_pct = round(min(100.0, _percent(present, EXPECTED_READINGS_PER_DAY)), 1)
     values = [reading.sgv for reading in readings if reading.entry_id not in excluded]
-    n = len(values)
-    n_excluded = present - n
-
-    if gate.evaluate(n=n, coverage_pct=coverage_pct).insufficient_data:
-        return DailyMetrics(
-            date_local=day.isoformat(),
-            n=n,
-            coverage_pct=coverage_pct,
-            gap_count=gap_count,
-            n_excluded=n_excluded,
-            insufficient_data=True,
-        )
-
-    mean = math.fsum(values) / n
-    below = sum(1 for value in values if value < RANGE_LOW)
-    above = sum(1 for value in values if value > RANGE_HIGH)
-    in_range = n - below - above
-
-    return DailyMetrics(
+    return summarise(
         date_local=day.isoformat(),
-        n=n,
-        coverage_pct=coverage_pct,
+        values=values,
+        present=present,
         gap_count=gap_count,
-        n_excluded=n_excluded,
-        mean=round(mean, 1),
-        tir_pct=_percent(in_range, n),
-        below_pct=_percent(below, n),
-        above_pct=_percent(above, n),
-        cv_pct=round(100.0 * statistics.stdev(values) / mean, 1),
-        gmi_pct=round(GMI_INTERCEPT + GMI_SLOPE * mean, 1),
-        insufficient_data=False,
     )
 
 
