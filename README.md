@@ -307,6 +307,57 @@ lingo_export.csv (import:lingo): 286 readings, 2 unvalued, 2026-11-11 00:00 -> 2
   2026-11-11  n=286  coverage= 99.3%  gaps=0  mean=126.0 mg/dL  TIR=97.2%  below=0.0%  above=2.8%  CV=20.1%  GMI=6.3%
 ```
 
+## Daily-cadence import report (M6-T3)
+
+`glucoseledger.importreport` is the report variant for the import-only path: Lingo/Clarity
+exports arrive one CSV per day with 5-minute values, so the report's unit of claim is the
+**local day inside the file that carried it** — per file, per day, never pooled.
+
+```bash
+make import-report                                              # markdown, last 7 local days
+make import-report IMPORT_REPORT_ARGS="--format json"           # the contract
+make import-report IMPORT_REPORT_WINDOW_DAYS=1                  # a single-day view
+make import-report IMPORT_REPORT_END_DATE=2026-11-12
+make import-report IMPORT_REPORT_ARGS="--source-file lingo_export.csv"
+```
+
+- **No TIR claim the export cannot support.** The contract has no top-level mean, TIR, TBR,
+  TAR, CV% or GMI: only per-day rows, each computed by the M6-T2 view (the live definitions
+  and the same `coverage_pct < 70` / `n < 12` gate). A day under the gate is described
+  (counts, coverage, gaps, reasons) and carries no number; a day no export covers is listed
+  under `days_without_readings` and no row is invented. Two files stay two blocks and two
+  day rows — even on the same day — so a second export cannot raise the first's coverage.
+- **Coverage first, then days, then flags, then caveats.** The M5 section order is kept.
+  The caveat block is its own versioned text (`IMPORT_CAVEAT_VERSION` in
+  `importreport.py`), rendered from the contract's own window, gate counts and version.
+- **Reads `imports_raw` alone, read-only.** Every row comes from
+  `importmetrics.compute`; this module issues no SQL and names no live table (AST literal
+  scan in `tests/test_import_report.py`), writes nothing, and produces byte-identical
+  output whatever the live series contains — a live day later than the import does not move
+  the window, and a live-only mirror yields no import report rows.
+- **No live flag rule.** The flag layer is dated by the live treatment log, which imports do
+  not carry; the Flags section says so and points at the gaps and blanks under Coverage.
+
+Measured this run over `fixtures/lingo_export.csv` in a fresh mirror (`make import-report`):
+
+```
+# GlucoseLedger import report (daily-cadence)
+
+Window: 2026-11-05 to 2026-11-11 (7 day(s), America/Chicago)
+Source: imports_raw only; one series per imported file; never joined with live data; files are never pooled.
+
+## Coverage
+- Imported files in window: 1
+- Days with imported readings: 1 of 7
+- Days with no imported readings: 2026-11-05, 2026-11-06, 2026-11-07, 2026-11-08, 2026-11-09, 2026-11-10
+- Days passing the data gate: 1; days refused (insufficient_data): 0
+
+### lingo_export.csv (import:lingo)
+- File: 286 readings, 2 unvalued (rows read: 288)
+- 2026-11-11: n=286, coverage=99.3%, gaps=0 — mean=126.0 mg/dL
+  - Time in range (70-180 mg/dL): 97.2% of readings; below 70: 0.0%; above 180: 2.8%; CV: 20.1%; GMI: 6.3%
+```
+
 ## Cron delivery (M5-T3)
 
 `glucoseledger.reportcron` is the scheduled entry point: nightly `sync` (silent on success,

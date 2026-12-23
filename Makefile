@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics sync status metrics flags gate golden postprandial report sync-cron report-cron
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics import-report sync status metrics flags gate golden postprandial report sync-cron report-cron
 
 verify: lint secretcheck test
 
@@ -94,6 +94,18 @@ normalise-import:
 IMPORT_METRICS_ARGS ?=
 import-metrics:
 	@PYTHONPATH=src $(PY) -m glucoseledger.importmetrics --db $(DB) $(IMPORT_METRICS_ARGS)
+
+# M6-T3: the daily-cadence import report — per-file, per-day rows over imports_raw alone.
+# No pooled window mean/TIR/CV/GMI: a 5-minute export supports a per-day statistic only for
+# a day that passes the gate. Read-only, never joined with live data. The window is the last
+# IMPORT_REPORT_WINDOW_DAYS local days ending at the last imported reading (or
+# IMPORT_REPORT_END_DATE); `IMPORT_REPORT_ARGS="--format json"` prints the contract.
+IMPORT_REPORT_WINDOW_DAYS ?= 7
+IMPORT_REPORT_END_DATE ?=
+IMPORT_REPORT_ARGS ?= --window-days $(IMPORT_REPORT_WINDOW_DAYS) \
+	$(if $(IMPORT_REPORT_END_DATE),--end-date $(IMPORT_REPORT_END_DATE))
+import-report:
+	@PYTHONPATH=src $(PY) -m glucoseledger.importreport --db $(DB) $(IMPORT_REPORT_ARGS)
 
 # M3-T6: one ETL run. Exits 0 with a JSON run report even when nothing was new; 1 when the
 # store could not be read (nothing was written); 2 for a config/schema problem. `NOW_MS=...`
