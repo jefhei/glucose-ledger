@@ -1,0 +1,13 @@
+{
+  "experiment_id": "protein-first-vs-carbs-first",
+  "title": "Protein-first vs carbs-first at lunch",
+  "metric": "iauc_mgdl_min",
+  "conditions": [
+    {"name": "protein_first", "tag": "exp:protein-first-vs-carbs-first:protein_first"},
+    {"name": "carbs_first", "tag": "exp:protein-first-vs-carbs-first:carbs_first"}
+  ],
+  "n_per_arm": 6,
+  "washout_hours": 48,
+  "preregistered_on": "2026-12-24",
+  "notes": "Template registration. Copy to experiments/<your-id>.json and edit BEFORE the first session; the metric, the arms, the fixed N and the washout are the registration and are not changed afterwards. Each session is a logged meal treatment whose notes contain that arm's tag."
+}

@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics import-report sync status metrics flags gate golden postprandial report sync-cron report-cron
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics import-report experiment sync status metrics flags gate golden postprandial report sync-cron report-cron
 
 verify: lint secretcheck test
 
@@ -160,6 +160,16 @@ golden:
 POSTPRANDIAL_ARGS ?=
 postprandial:
 	@PYTHONPATH=src $(PY) -m glucoseledger.postprandial --db $(DB) $(POSTPRANDIAL_ARGS)
+
+# M7-T1: N-of-1 experiment runner — resolve a pre-registered config (fixed N per arm,
+# washout, pre-declared metric: iauc_mgdl_min or peak_delta) against the mirror. Each tagged
+# meal session is enrolled or excluded with machine-readable reasons; imports_raw is never
+# joined and an under-gate session never counts. Read-only. `make experiment
+# EXPERIMENT_CONFIG=experiments/<id>.json EXPERIMENT_ARGS=--format text` prints readable lines.
+EXPERIMENT_CONFIG ?= experiments/example.json
+EXPERIMENT_ARGS ?= --config $(EXPERIMENT_CONFIG)
+experiment:
+	@PYTHONPATH=src $(PY) -m glucoseledger.experiment --db $(DB) $(EXPERIMENT_ARGS)
 
 # M5-T1: the report contract and its markdown — coverage first, then metrics, then flags.
 # M5-T2: the versioned caveat block closes the report and rides in the JSON as `caveats`;
