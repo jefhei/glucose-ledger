@@ -2,7 +2,8 @@
 
 One JSON file per experiment, written **before the first session** and not edited afterwards.
 `glucoseledger.experiment` validates the file strictly and resolves it against the mirror;
-the result output (per-arm summary, sample-size note, inconclusive branch) is M7-T2.
+`glucoseledger.experimentresult` (M7-T2) renders the result — per-arm summaries, the
+sample-size note and the inconclusive branch.
 
 ## Fields
 
@@ -48,3 +49,35 @@ listed with `not_meal_event` and never counted; a treatment carrying two conditi
 `sample_complete` is true only when every arm reached its `n_per_arm`.
 Run it with `make experiment EXPERIMENT_CONFIG=experiments/<id>.json` (add
 `EXPERIMENT_ARGS=--format text` for readable lines).
+
+## Result output (M7-T2)
+
+`make experiment-result EXPERIMENT_CONFIG=experiments/<id>.json` (add
+`EXPERIMENT_RESULT_ARGS=--format text` for readable lines). Reads only; same JSON keys and
+sorted output every run, stamped with the code version.
+
+- **Per-arm summary** — built from `enrolled` sessions only: `enrolled`/`n_per_arm`,
+  `session_ids` and `values` in chronological order, `mean`, `min`, `max` (one decimal) and
+  sample `sd` when there are at least two values (`null` otherwise — never zero-filled).
+  `values` are the pre-declared metric's postprandial numbers (`iauc_mgdl_min` in
+  mg/dL*min, `peak_delta` in mg/dL).
+- **Sample-size note** — always printed, complete or inconclusive: enrolled of registered
+  sessions, the registered N per arm, and that no statistical test is computed. A fixed-N
+  N-of-1 design is small by construction; the note is a statement about the sample.
+- **Result status** — `complete` only when every arm reached its registered `n_per_arm`
+  *and* every arm has at least 2 enrolled sessions. Otherwise `inconclusive: true` with
+  `inconclusive_reasons` in fixed order: `no_enrolled_sessions` (the only reason when
+  nothing enrolled), `sample_incomplete` (an arm is short of its N),
+  `arm_below_min_n` (an arm has fewer than 2 enrolled sessions — a registered 1-vs-1
+  design lands here).
+- **Contrast** — complete two-arm designs only: the first declared arm's mean minus the
+  second's (`mean_difference`, rounded like the printed means) and a descriptive
+  `direction` (`a_higher` / `b_higher` / `equal`). An inconclusive result computes no
+  contrast; a complete design with three or more arms reports each arm and a null contrast.
+  There is no p-value, no significance claim and no rating — a difference of two
+  descriptive means.
+- **Caveats** — a versioned block (`CAVEAT_VERSION`) rendered from the result's own
+  fields, carried in the JSON as `caveats`. Bump the version if the wording changes.
+
+`imports_raw` is never joined; an excluded session stays in the `sessions` list with its
+reasons and never enters a value or a count.

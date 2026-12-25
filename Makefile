@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics import-report experiment sync status metrics flags gate golden postprandial report sync-cron report-cron
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics import-report experiment experiment-result sync status metrics flags gate golden postprandial report sync-cron report-cron
 
 verify: lint secretcheck test
 
@@ -170,6 +170,17 @@ EXPERIMENT_CONFIG ?= experiments/example.json
 EXPERIMENT_ARGS ?= --config $(EXPERIMENT_CONFIG)
 experiment:
 	@PYTHONPATH=src $(PY) -m glucoseledger.experiment --db $(DB) $(EXPERIMENT_ARGS)
+
+# M7-T2: the experiment result — per-arm summaries from enrolled sessions only (mean/min/
+# max, sd with n >= 2), the always-present sample-size note, and the inconclusive branch
+# (no_enrolled_sessions / sample_incomplete / arm_below_min_n) with no contrast when the
+# sample is incomplete or under-sized. A complete two-arm design reports the difference of
+# its two descriptive means (arm a minus arm b) and a direction; no inference. Read-only.
+# `make experiment-result EXPERIMENT_CONFIG=experiments/<id>.json
+# EXPERIMENT_RESULT_ARGS=--format text` prints readable lines.
+EXPERIMENT_RESULT_ARGS ?= --config $(EXPERIMENT_CONFIG)
+experiment-result:
+	@PYTHONPATH=src $(PY) -m glucoseledger.experimentresult --db $(DB) $(EXPERIMENT_RESULT_ARGS)
 
 # M5-T1: the report contract and its markdown — coverage first, then metrics, then flags.
 # M5-T2: the versioned caveat block closes the report and rides in the JSON as `caveats`;
