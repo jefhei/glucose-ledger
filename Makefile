@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics import-report experiment experiment-result sync status metrics flags gate golden postprandial report sync-cron report-cron
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics import-report experiment experiment-result overlay-policy overlay-status sync status metrics flags gate golden postprandial report sync-cron report-cron
 
 verify: lint secretcheck test
 
@@ -181,6 +181,22 @@ experiment:
 EXPERIMENT_RESULT_ARGS ?= --config $(EXPERIMENT_CONFIG)
 experiment-result:
 	@PYTHONPATH=src $(PY) -m glucoseledger.experimentresult --db $(DB) $(EXPERIMENT_RESULT_ARGS)
+
+# M7-T3: overlay access for off-LAN uploads — one host route (<bind_ip>/32, never the LAN
+# prefix), an explicit join command (--ssh=false, --accept-dns=false,
+# --advertise-exit-node=false) and the tailnet ACL fragment allowing tag:glucose-phone to
+# reach <bind_ip>:<port> and nothing else. No secret in the output, so it renders without a
+# secrets file when OVERLAY_ARGS="--bind-ip <lan-ip> --port <port>". Installing Tailscale and
+# running the join command are operator hand-offs: deploy/tailscale.md.
+OVERLAY_ARGS ?= --secret-env $(STACK_ENV)
+overlay-policy:
+	@PYTHONPATH=src $(PY) -m glucoseledger.overlay policy $(OVERLAY_ARGS)
+
+# M7-T3: read-only host probe over `tailscale status --json` + `tailscale serve status
+# --json`: route advertised AND approved, no exit node, no funnel. Exit 0 pass, 1 contract
+# broken, 2 overlay not installed / not joined on this host.
+overlay-status:
+	@PYTHONPATH=src $(PY) -m glucoseledger.overlay status $(OVERLAY_ARGS)
 
 # M5-T1: the report contract and its markdown — coverage first, then metrics, then flags.
 # M5-T2: the versioned caveat block closes the report and rides in the JSON as `caveats`;

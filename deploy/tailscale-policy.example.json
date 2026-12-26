@@ -1,0 +1,21 @@
+{
+  "acls": [
+    {
+      "action": "accept",
+      "dst": [
+        "192.0.2.10:1337"
+      ],
+      "src": [
+        "tag:glucose-phone"
+      ]
+    }
+  ],
+  "tagOwners": {
+    "tag:glucose-ledger": [
+      "autogroup:admin"
+    ],
+    "tag:glucose-phone": [
+      "autogroup:admin"
+    ]
+  }
+}

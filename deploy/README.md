@@ -30,8 +30,11 @@ Why the strictness: a CGM series is a continuous health signal that also reveals
 times, sleep and travel. It cannot be rotated like a password. LAN-only is the default and
 the fallback, not a stepping stone.
 
-Remote access is a separate, later task (M7-T3, Tailscale). It does **not** change this
-file's rule: the phone joins an overlay network; the router still forwards nothing.
+Remote access is a separate task (M7-T3, Tailscale) with its own runbook:
+`deploy/tailscale.md`. It does **not** change this file's rule: the phone joins an overlay
+network, the server advertises only its one host address (`<bind_ip>/32`) and an ACL allow-list
+of one destination (`<bind_ip>:<port>`) admits it; the router still forwards nothing and the
+stack still listens only on the LAN address.
 
 ## Required configuration
 
@@ -481,6 +484,20 @@ Two consequences to keep in mind:
   (M2-T1), restore into a fresh volume, then upgrade.
 - Never replace the tag with `latest`. Both images are pinned by tag and a test fails the
   build if that stops being true.
+
+## Off-LAN uploads over an overlay network (M7-T3)
+
+```sh
+make overlay-policy          # host route, join command and tailnet ACL fragment
+make overlay-status          # probe the host: 0 pass, 1 contract broken, 2 not joined
+```
+
+The full runbook — what changes, what does not, the operator hand-off for installing
+Tailscale and approving the route, and the probe contract — is `deploy/tailscale.md`.
+In one paragraph: debian2 advertises exactly `<bind_ip>/32` (one host, not the LAN prefix),
+the tailnet ACL allows `tag:glucose-phone` to reach `<bind_ip>:<port>` and nothing else, and
+xDrip+ keeps its LAN URL. Funnel, exit-node advertisement and tailnet SSH are refused by the
+policy self-check and by the probe.
 
 ## Operating notes
 
