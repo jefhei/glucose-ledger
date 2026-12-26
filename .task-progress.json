@@ -5,7 +5,7 @@
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
   "complete": false,
-  "current_task": "M7-T3",
+  "current_task": "M7-T4",
   "blocked_on": null,
   "milestones": [
     {
@@ -434,12 +434,12 @@
         {
           "id": "M7-T3",
           "desc": "Tailscale access for off-LAN uploads",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M1-T5"
           ],
-          "commit": null
+          "commit": "bfc9aa6"
         },
         {
           "id": "M7-T4",
