@@ -10,7 +10,7 @@ BACKUP_ARGS = --backup-root $(BACKUP_ROOT) --retention $(BACKUP_RETENTION)
 BACKUP_CRON_ARGS ?=
 DB ?= $(HOME)/glucose/data/glucose.sqlite
 
-.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics import-report experiment experiment-result overlay-policy overlay-status sync status metrics flags gate golden postprandial report sync-cron report-cron
+.PHONY: verify lint test secretcheck authcheck stack-up stack-down stack-status stack-cycle backup backup-cron drill db-init db-info import-csv normalise-import import-metrics import-report experiment experiment-result overlay-policy overlay-status dashboard dashboard-check dashboard-queries sync status metrics flags gate golden postprandial report sync-cron report-cron
 
 verify: lint secretcheck test
 
@@ -197,6 +197,25 @@ overlay-policy:
 # broken, 2 overlay not installed / not joined on this host.
 overlay-status:
 	@PYTHONPATH=src $(PY) -m glucoseledger.overlay status $(OVERLAY_ARGS)
+
+# M7-T4: Grafana artifacts over the SQLite mirror — a read-only dashboard (SQLite datasource
+# plugin, SELECT-only queries over v_live_entries / metrics_daily / metrics_windows /
+# quality_flags, never imports_raw, no line across a gap) plus the two provisioning files.
+# Generated, never hand-edited; the committed copy lives in $(DASHBOARD_DIR).
+DASHBOARD_DIR ?= deploy/grafana
+dashboard:
+	@PYTHONPATH=src $(PY) -m glucoseledger.dashboard render --db $(DB) --out $(DASHBOARD_DIR)
+
+# M7-T4: static contract check (SELECT-only, allowed tables, no imports_raw, no
+# interpolation across gaps, no alerting, wording guard) plus a byte comparison against
+# $(DASHBOARD_DIR). Exit 0 pass, 1 contract broken or artifacts drifted.
+dashboard-check:
+	@PYTHONPATH=src $(PY) -m glucoseledger.dashboard check --db $(DB) --dir $(DASHBOARD_DIR)
+
+# M7-T4: execute every panel query read-only against the mirror — no Grafana needed. Exit 0
+# all queries ran, 1 a query failed, 2 no usable mirror on this host.
+dashboard-queries:
+	@PYTHONPATH=src $(PY) -m glucoseledger.dashboard queries --db $(DB)
 
 # M5-T1: the report contract and its markdown — coverage first, then metrics, then flags.
 # M5-T2: the versioned caveat block closes the report and rides in the JSON as `caveats`;

@@ -36,6 +36,11 @@ network, the server advertises only its one host address (`<bind_ip>/32`) and an
 of one destination (`<bind_ip>:<port>`) admits it; the router still forwards nothing and the
 stack still listens only on the LAN address.
 
+The optional Grafana dashboard (M7-T4) is a **second LAN-only listener** on
+`${GLUCOSE_BIND_IP}:3000`, with its own runbook: `deploy/grafana.md`. It is not in the
+compose file, not in the tailnet ACL, and not on the report's path; it reads the SQLite
+mirror read-only (`queryMode: readonly`, SELECT-only queries, never `imports_raw`).
+
 ## Required configuration
 
 `~/glucose/secret.env`, owned by the deploying user, mode `0600`:

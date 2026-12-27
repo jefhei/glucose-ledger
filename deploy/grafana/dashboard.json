@@ -1,0 +1,381 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "glucose-mirror"
+      },
+      "description": "Share of the 288 expected 5-minute readings present per local day (America/Chicago). A day the mirror has no row for is absent, never filled.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "pointRadius": 1,
+            "spanNulls": false
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "glucose-mirror"
+          },
+          "queryType": "timeSeries",
+          "rawQueryText": "SELECT CAST(strftime('%s', date_local || 'T12:00:00Z') AS INTEGER) AS time, coverage_pct AS coverage_pct FROM metrics_daily ORDER BY date_local",
+          "refId": "A"
+        }
+      ],
+      "title": "Daily coverage (%)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "glucose-mirror"
+      },
+      "description": "Per local day: n, n_excluded, coverage_pct, gap_count, mean, tir_pct, below_pct, above_pct, cv_pct, gmi_pct and insufficient_data. A day with insufficient_data = 1 stores NULL metric columns, so its cells render blank.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 2,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "glucose-mirror"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT date_local, n, n_excluded, coverage_pct, gap_count, mean, tir_pct, below_pct, above_pct, cv_pct, gmi_pct, insufficient_data FROM metrics_daily ORDER BY date_local",
+          "refId": "A"
+        }
+      ],
+      "title": "Daily metrics",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "glucose-mirror"
+      },
+      "description": "Percentages of the analysed readings per local day. Days under the data gate are omitted from this panel rather than filled.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "pointRadius": 1,
+            "spanNulls": false
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "glucose-mirror"
+          },
+          "queryType": "timeSeries",
+          "rawQueryText": "SELECT CAST(strftime('%s', date_local || 'T12:00:00Z') AS INTEGER) AS time, tir_pct, below_pct, above_pct FROM metrics_daily WHERE insufficient_data = 0 ORDER BY date_local",
+          "refId": "A"
+        }
+      ],
+      "title": "Daily time in range, below and above (%)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "glucose-mirror"
+      },
+      "description": "Local days the data gate refused: insufficient_data = 1, with coverage and counts only. No metric is emitted for these days.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 4,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "glucose-mirror"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT date_local, n, n_excluded, coverage_pct, gap_count, insufficient_data FROM metrics_daily WHERE insufficient_data = 1 ORDER BY date_local",
+          "refId": "A"
+        }
+      ],
+      "title": "Days without sufficient data",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "glucose-mirror"
+      },
+      "description": "Every live sgv reading as stored, in UTC seconds. Missing time is absent points: the line is not drawn across a hole.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "pointRadius": 1,
+            "spanNulls": false
+          },
+          "unit": "mg/dL"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 5,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "glucose-mirror"
+          },
+          "queryType": "timeSeries",
+          "rawQueryText": "SELECT date / 1000 AS time, sgv AS glucose_mgdl FROM v_live_entries WHERE type = 'sgv' AND sgv IS NOT NULL ORDER BY date",
+          "refId": "A"
+        }
+      ],
+      "title": "Live readings (mg/dL)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "glucose-mirror"
+      },
+      "description": "Count of quality_flags rows per flag. A flag annotates a reading; it never removes it.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 6,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "glucose-mirror"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT flag, count(*) AS flags FROM quality_flags GROUP BY flag ORDER BY flag",
+          "refId": "A"
+        }
+      ],
+      "title": "Flag counts by type",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "glucose-mirror"
+      },
+      "description": "Every quality flag with its detail window and entry_id, ordered by flag and detail.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "id": 7,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "glucose-mirror"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT flag, detail, entry_id FROM quality_flags ORDER BY flag, detail, entry_id",
+          "refId": "A"
+        }
+      ],
+      "title": "Flag list",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "glucose-mirror"
+      },
+      "description": "Each gap flag with the window it covers, from the quality_flags detail column.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "id": 8,
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "glucose-mirror"
+          },
+          "queryType": "table",
+          "rawQueryText": "SELECT detail AS gap_window, entry_id FROM quality_flags WHERE flag = 'gap' ORDER BY detail, entry_id",
+          "refId": "A"
+        }
+      ],
+      "title": "Gap windows",
+      "type": "table"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": [
+    "glucose-ledger",
+    "read-only"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "America/Chicago",
+  "title": "GlucoseLedger mirror (read-only)",
+  "uid": "glucose-ledger-mirror",
+  "version": 1,
+  "weekStart": ""
+}
