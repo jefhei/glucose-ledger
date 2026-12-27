@@ -4,8 +4,8 @@
   "prd": "PRD.md",
   "build_plan": "BUILD_PLAN.md",
   "created": "2026-11-24",
-  "complete": false,
-  "current_task": "M7-T4",
+  "complete": true,
+  "current_task": null,
   "blocked_on": null,
   "milestones": [
     {
@@ -444,12 +444,12 @@
         {
           "id": "M7-T4",
           "desc": "Grafana dashboard over the mirror",
-          "status": "pending",
+          "status": "done",
           "human_gated": false,
           "depends_on": [
             "M4-T1"
           ],
-          "commit": null
+          "commit": "c455d66"
         },
         {
           "id": "H5",
